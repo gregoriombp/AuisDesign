@@ -10,7 +10,7 @@ Motion explains what happened, what changed and where something came from. Or it
 ## Before you start
 
 - **The target is the selection:** a frame, a component instance, or two frames that show the start and the end of a change (for example "Card · closed" and "Card · open"). If nothing is selected, reply "Select the frame, component or the before and after frames to animate, then run /auis-motion again." and stop.
-- **Work on a copy.** Duplicate the target and place the copy in empty canvas space to the right of the original, at least 120 px away. Rename it "<original name> · motion". Animate only the copy.
+- **Work on a copy.** Duplicate the target and place the copy in empty canvas space to the right of the original, at least 120 px away. Rename it "<original name> · motion". Animate only the copy. With a before and after pair, duplicate only the start frame (the left one, or the first by name): its copy is the one you animate, toward the values of the end frame, which stays where it is as the reference.
 - **Leave the system alone.** Do not edit main components, styles or variables. When the motion belongs in a component (every press of a button, every open of a menu), animate one instance on the copy and write the component change in the spec.
 - **Animate on the canvas, not in the prototype.** Use Figma's motion tools: keyframes on layers, duration and easing. You cannot create or test prototype interactions (on click, Smart Animate, overlays). Never say an interaction is wired. Write its trigger in the spec for whoever connects the prototype or builds it.
 
@@ -69,7 +69,7 @@ Use the file's own animation styles and easing when it has them. Otherwise:
 
 ## 5. Make the reduced-motion version
 
-Duplicate the animated copy and rename it "<original name> · motion · reduced". Remove travel, scale, parallax and loops. Keep the state change as an opacity or color change of 120 to 180 ms, or as an instant change. Feedback that confirms an action stays visible.
+Duplicate the animated copy, place it directly below it with a 120 px gap, and rename it "<original name> · motion · reduced". Remove travel, scale, parallax and loops. Keep the state change as an opacity or color change of 120 to 180 ms, or as an instant change. Feedback that confirms an action stays visible.
 
 ## 6. Check
 
