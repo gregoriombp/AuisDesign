@@ -9,7 +9,7 @@ description: Gives one selected section of a Figma frame more presence with the 
 
 ## Before you start
 
-- **The target is the selection:** a section inside a frame, such as a header, a hero, a stat group or a card row. If a whole screen is selected, ask "Which section should lead?" and stop. If nothing is selected, reply "Select the section to spotlight, then run /auis-spotlight again." and stop.
+- **The target is the selection:** a section inside a frame, such as a header, a hero, a stat group or a card row. If a whole screen is selected, use the section the request names; if it names none, ask "Which section should lead?" and stop. If nothing is selected, reply "Select the section to spotlight, then run /auis-spotlight again." and stop.
 - **Work on a copy, in context.** Duplicate the whole frame that contains the target, so the section is judged against its neighbors. Place the copy in empty canvas space to the right of the original, at least 120 px away, and rename it "<original name> · spotlight". In the copy, edit only the target section. Everything outside it stays identical.
 - **Leave the system alone.** Do not edit main components, styles or variables. On instances, change variants, properties and overrides.
 - **Use only what the file has.** No new color, font, effect, image, icon or component. If the direction truly needs one, name it in the notes and continue with what exists.
