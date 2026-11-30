@@ -3,3 +3,5 @@
 # CLI downloads. The clone fallback prunes both (PRUNE in packages/auis).
 /.github/readme export-ignore
 /.gitattributes export-ignore
+# The Figma agent skills are uploaded to Figma, not run in a new project.
+/figma export-ignore
