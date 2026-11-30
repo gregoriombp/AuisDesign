@@ -8,7 +8,7 @@
 
 **Auis is a code-native design builder.** It replaces most of the design-tool loop with a live environment where the design system, the screens, the UX flows, and the review process all live **in the codebase** — and where AI agents (Claude Code, Codex, Cursor) do the building under strict, skill-encoded rules.
 
-[Site](https://www.auis.design) · [Docs](https://www.auis.design/docs) · [Features](https://www.auis.design/features) · [Demos](https://www.auis.design/demo) · [Changelog](https://www.auis.design/changelog) · [npm](https://www.npmjs.com/package/@auis/cli)
+[Site](https://www.auis.design) · [Docs](https://www.auis.design/docs) · [Features](https://www.auis.design/features) · [Demos](https://www.auis.design/demo) · [Changelog](https://www.auis.design/changelog) · [npm](https://www.npmjs.com/package/@auis/cli) · [In Figma](#in-figma)
 
 ```bash
 npx @auis/cli@latest my-product
@@ -224,6 +224,19 @@ npm run skills:catalog   # regenerate skills/registry.json + skills/CATALOG.md
 ```
 
 38 skills across 6 capabilities — design system (incl. State Mode), UX flows, bridges (review/flow/edit/project), build & handoff, content, support. The recommended product-agnostic core: `auis-setup`, `auis-brand`, `auis-foundation`, `auis-voice`, `auis-component`, `auis-page`, `auis-flow`, `auis-audit`, `auis-handoff`. Full matrix: [skills/CATALOG.md](skills/CATALOG.md).
+
+### In Figma
+
+Four passes also run in the Figma agent, inside Figma Design. Select a frame, open the agent and type the skill's name. Each one works on a copy beside your frame and leaves its notes on the canvas.
+
+| Skill | What it does in Figma |
+|---|---|
+| [`/auis-simplify`](https://www.figma.com/community/skill/183477/auis-simplify) | Cuts repeated information, competing actions and boxes inside boxes, and leaves the cut list beside the copy. |
+| [`/auis-spotlight`](https://www.figma.com/community/skill/183479/auis-spotlight) | Gives one section more presence with the type, space and contrast the file already uses. |
+| [`/auis-deslop`](https://www.figma.com/community/skill/183478/auis-deslop) | Fixes the details that make a frame look generic: filler copy, decorative tiles, meaningless badges, stray values. |
+| [`/auis-motion`](https://www.figma.com/community/skill/183480/auis-motion) | Animates a copy only where motion explains something, with a reduced-motion version and a spec on the canvas. |
+
+The Figma agent cannot wire or test prototypes yet, so these skills list any prototype connection a change touches instead of claiming to check it. The files are in [`figma/`](figma/), ready to upload or adapt.
 
 ## Commands
 

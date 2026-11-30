@@ -23,6 +23,10 @@ Conventions for any AI Agent (Claude Code, Codex, Cursor, etc.) working in this 
   `review-bridge/data/`, and `flow-bridge/data/`.
 - Keep new instructions short and canonical. Prefer updating this file or
   `PRODUCT_CONTEXT.md` over creating new memory/docs files.
+- `figma/` holds the Figma agent versions of four skills, uploaded to the
+  Figma Community. They are not skills for this repository: work on code
+  through `skills/`. After editing a file in `figma/`, update the published
+  skill in Figma (`figma/README.md` says how).
 
 ## Hard rules
 
