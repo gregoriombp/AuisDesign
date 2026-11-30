@@ -66,6 +66,7 @@ Confirm that each item has no real job before you remove it. A badge can be a re
 
 - Every item in the inventory is still there, and renamed labels map one to one to the same action.
 - No text overflows, and Auto Layout still works.
+- Nothing you removed left a hole: headers, cards and rows close up to the spacing the file already uses.
 - Changed text keeps a contrast of at least 4.5:1.
 - Look once more at 100% and fix any remaining tell you can point to. Then stop: deslop is not a redesign.
 

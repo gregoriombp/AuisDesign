@@ -61,6 +61,7 @@ Look at the original and the copy side by side, at 100%:
 - Everything you removed is either unnecessary or still reachable, and the notes say where.
 - One thing still leads: the hierarchy is clearer, not flat.
 - No text overflows or collides, and Auto Layout still hugs and fills as before.
+- Nothing you removed left a hole: headers, cards and rows close up to the spacing the file already uses.
 - Every state copy got the same treatment.
 
 ## 6. Leave the notes on the canvas
