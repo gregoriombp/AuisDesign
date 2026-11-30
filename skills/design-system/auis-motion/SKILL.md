@@ -1,16 +1,16 @@
 ---
-name: auis-animate
+name: auis-motion
 description: >
   Adds motion to one route or component only where it explains feedback, a
   state change, continuity, or one earned moment, using the existing duration
   and easing tokens, the Au* overlays that already animate, and a
   reduced-motion path for every animation. Applies the change. Use for
-  "/auis-animate", "animate this", "add motion", "this needs a transition",
+  "/auis-motion", "animate this", "add motion", "this needs a transition",
   "it feels static when it changes".
 argument-hint: "<route or component>"
 ---
 
-# Auis Animate — motion that explains
+# Auis Motion — motion that explains
 
 Motion is there to explain state, relationship and hierarchy, or to create one
 authored moment the surface has earned. Decoration without purpose is

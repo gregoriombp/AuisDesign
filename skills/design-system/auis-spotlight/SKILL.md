@@ -1,15 +1,15 @@
 ---
-name: auis-bolder
+name: auis-spotlight
 description: >
   Raises one named section of a screen to the conviction the rest of the
   product already has, using only the existing recipes, tokens and Au*
   components. Applies the change and touches nothing outside the target. Use
-  for "/auis-bolder", "make this bolder", "this section has no presence",
+  for "/auis-spotlight", "make this bolder", "this section has no presence",
   "give this section more weight", "it looks too timid".
 argument-hint: "<route> + <target section>"
 ---
 
-# Auis Bolder — more conviction, same vocabulary
+# Auis Spotlight — more conviction, same vocabulary
 
 "Make it bolder" is a request to amplify, and it almost always applies to
 something that already exists. The page around it, the design system and the
@@ -109,4 +109,4 @@ decorative photo.
   product's desktop viewport (1440×900 by default), in light and dark.
 
 If the problem was the opposite (excess, noise), the way out is to remove, not
-amplify: `auis-distill`. For a second reading, suggest `auis-critique`.
+amplify: `auis-simplify`. For a second reading, suggest `auis-critique`.

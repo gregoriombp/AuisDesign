@@ -9,21 +9,21 @@
 | Skill | Platform | Origin | Tags | What it does |
 |---|---|---|---|---|
 | `auis-affordance-audit` | 🟣🟠 | repo | — | Walks one route as a first-time user, hovering everything, and files a Review Mode pin for each static element that should explain or act: jargon with |
-| `auis-animate` | 🟣🟠 | repo | — | Adds motion to one route or component only where it explains feedback, a state change, continuity, or one earned moment, using the existing duration a |
 | `auis-audit` | 🟣🟠🌐 | cowork | ⭐ | Scans a folder, file, or whole repository and reports every component that's used or implemented but missing from /auis/styleguide. Catches app compon |
-| `auis-bolder` | 🟣🟠 | repo | — | Raises one named section of a screen to the conviction the rest of the product already has, using only the existing recipes, tokens and Au* components |
 | `auis-brand` | 🟣🟠 | repo | ⭐ | Establishes a product's brand identity: app name, logo or mark, and one-line positioning. Reads the /auis/welcome intake or interviews for missing fac |
 | `auis-component` | 🟣🟠🌐 | cowork | ⭐ | Adds a new component to a Auis design system project (Next.js + shadcn/ui) and registers it under /auis/styleguide with a showcase route. Always check |
 | `auis-critique` | 🟣🟠 | repo | — | Design-quality critique of one route, delivered as Review Mode pins instead of a throwaway report. Reads AGENTS.md, PRODUCT_CONTEXT.md and the route ( |
 | `auis-design-system-audit` | 🟣🟠 | repo | — | Audit the Auis design system for internal consistency across tokens, components, showcases, navigation, and page usage. |
 | `auis-design-system-foundation` | 🟣🟠 | repo | — | Bootstrap or update the Auis design system foundation from a visual reference. This is the only skill allowed to create or change tokens. |
-| `auis-distill` | 🟣🟠 | repo | — | Strips one route or section down to its essence: redundant elements, repeated information, decorative noise, boxes nested in boxes, competing actions. |
 | `auis-foundation` | 🟣🟠🌐 | cowork | ⭐ | Sets up a complete Auis design system in a Next.js + shadcn/ui project starting from any visual reference — a screenshot, Figma URL, Dribbble shot, Be |
 | `auis-foundation-health` | 🟣🟠 | repo | — | Read-only health check of the design-system foundation in app/globals.css. Reports incomplete color scales, channels out of sync, semantic aliases tha |
 | `auis-foundation-update` | 🟣🟠 | repo | — | INCREMENTALLY updates the foundation tokens of the Auis design system in app/globals.css (color, typography, spacing, radius, shadow, motion) — additi |
+| `auis-motion` | 🟣🟠 | repo | — | Adds motion to one route or component only where it explains feedback, a state change, continuity, or one earned moment, using the existing duration a |
 | `auis-new-component` | 🟣🟠 | repo | — | Add or update an Auis design system component using existing tokens, shadcn primitives where appropriate, a showcase page, and navigation. |
 | `auis-new-page` | 🟣🟠 | repo | — | Build or rework a product page in this Next.js app using the Auis design system, existing components and existing tokens. |
 | `auis-page` | 🟣🟠🌐 | cowork | ⭐ | Builds a full page in a Auis design system project (Next.js + shadcn/ui) from a screenshot, Figma URL, wireframe, or written description. Maps every v |
+| `auis-simplify` | 🟣🟠 | repo | — | Strips one route or section down to its essence: redundant elements, repeated information, decorative noise, boxes nested in boxes, competing actions. |
+| `auis-spotlight` | 🟣🟠 | repo | — | Raises one named section of a screen to the conviction the rest of the product already has, using only the existing recipes, tokens and Au* components |
 | `auis-update-states` | 🟣🟠 | repo | — | Maps product screens into Auis State Mode: registers new screens, axes, states and `?ge=` interactions in `lib/auis-states/registry.ts` and keeps the  |
 
 ## UX Flows (5)
