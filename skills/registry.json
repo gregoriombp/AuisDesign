@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-11-20",
+  "generated": "2026-11-30",
   "count": 38,
   "skills": [
     {
@@ -129,20 +129,6 @@
       "description": "Walks one route as a first-time user, hovering everything, and files a Review Mode pin for each static element that should explain or act: jargon with no explanation, a status you cannot change or learn why, an entity na"
     },
     {
-      "name": "auis-animate",
-      "capability": "design-system",
-      "origin": "repo",
-      "platforms": [
-        "claude",
-        "codex"
-      ],
-      "recommended": false,
-      "legacy": false,
-      "supersededBy": null,
-      "divergent": false,
-      "description": "Adds motion to one route or component only where it explains feedback, a state change, continuity, or one earned moment, using the existing duration and easing tokens, the Au* overlays that already animate, and a reduced"
-    },
-    {
       "name": "auis-audit",
       "capability": "design-system",
       "origin": "cowork",
@@ -155,20 +141,6 @@
       "supersededBy": null,
       "divergent": false,
       "description": "Scans a folder, file, or whole repository and reports every component that's used or implemented but missing from /auis/styleguide. Catches app components, shadcn/ui primitives, wrapped components, and page-local compone"
-    },
-    {
-      "name": "auis-bolder",
-      "capability": "design-system",
-      "origin": "repo",
-      "platforms": [
-        "claude",
-        "codex"
-      ],
-      "recommended": false,
-      "legacy": false,
-      "supersededBy": null,
-      "divergent": false,
-      "description": "Raises one named section of a screen to the conviction the rest of the product already has, using only the existing recipes, tokens and Au* components. Applies the change and touches nothing outside the target. Use for \""
     },
     {
       "name": "auis-brand",
@@ -241,20 +213,6 @@
       "description": "Bootstrap or update the Auis design system foundation from a visual reference. This is the only skill allowed to create or change tokens."
     },
     {
-      "name": "auis-distill",
-      "capability": "design-system",
-      "origin": "repo",
-      "platforms": [
-        "claude",
-        "codex"
-      ],
-      "recommended": false,
-      "legacy": false,
-      "supersededBy": null,
-      "divergent": false,
-      "description": "Strips one route or section down to its essence: redundant elements, repeated information, decorative noise, boxes nested in boxes, competing actions. Writes a cut plan, then applies the cuts with the existing Au* compon"
-    },
-    {
       "name": "auis-foundation",
       "capability": "design-system",
       "origin": "cowork",
@@ -297,6 +255,20 @@
       "description": "INCREMENTALLY updates the foundation tokens of the Auis design system in app/globals.css (color, typography, spacing, radius, shadow, motion) — additive, reviewed, WITHOUT rebootstrapping and WITHOUT rewriting the file. "
     },
     {
+      "name": "auis-motion",
+      "capability": "design-system",
+      "origin": "repo",
+      "platforms": [
+        "claude",
+        "codex"
+      ],
+      "recommended": false,
+      "legacy": false,
+      "supersededBy": null,
+      "divergent": false,
+      "description": "Adds motion to one route or component only where it explains feedback, a state change, continuity, or one earned moment, using the existing duration and easing tokens, the Au* overlays that already animate, and a reduced"
+    },
+    {
       "name": "auis-new-component",
       "capability": "design-system",
       "origin": "repo",
@@ -337,6 +309,34 @@
       "supersededBy": null,
       "divergent": false,
       "description": "Builds a full page in a Auis design system project (Next.js + shadcn/ui) from a screenshot, Figma URL, wireframe, or written description. Maps every visual element to existing Auis components first, falls back to shadcn/"
+    },
+    {
+      "name": "auis-simplify",
+      "capability": "design-system",
+      "origin": "repo",
+      "platforms": [
+        "claude",
+        "codex"
+      ],
+      "recommended": false,
+      "legacy": false,
+      "supersededBy": null,
+      "divergent": false,
+      "description": "Strips one route or section down to its essence: redundant elements, repeated information, decorative noise, boxes nested in boxes, competing actions. Writes a cut plan, then applies the cuts with the existing Au* compon"
+    },
+    {
+      "name": "auis-spotlight",
+      "capability": "design-system",
+      "origin": "repo",
+      "platforms": [
+        "claude",
+        "codex"
+      ],
+      "recommended": false,
+      "legacy": false,
+      "supersededBy": null,
+      "divergent": false,
+      "description": "Raises one named section of a screen to the conviction the rest of the product already has, using only the existing recipes, tokens and Au* components. Applies the change and touches nothing outside the target. Use for \""
     },
     {
       "name": "auis-update-states",

@@ -1,16 +1,16 @@
 ---
-name: auis-distill
+name: auis-simplify
 description: >
   Strips one route or section down to its essence: redundant elements,
   repeated information, decorative noise, boxes nested in boxes, competing
   actions. Writes a cut plan, then applies the cuts with the existing Au*
   components and tokens, checked in every State Mode state of the screen. Use
-  for "/auis-distill", "simplify this screen", "it's cluttered", "too much
+  for "/auis-simplify", "simplify this screen", "it's cluttered", "too much
   going on", "strip it down".
 argument-hint: "<route or section>"
 ---
 
-# Auis Distill — remove what does not earn its place
+# Auis Simplify — remove what does not earn its place
 
 Simplifying is not removing functionality. It is removing what stands between
 the person and the task: unnecessary complexity. Every element of an interface
@@ -144,4 +144,4 @@ Expect to say no to good ideas.
 List what went, what moved behind disclosure and what merged, each with its
 reason. If something removed might be missed, say where it is still reachable,
 or that it no longer is. For a second reading, suggest `auis-critique` on the
-route; if the section now looks timid, `auis-bolder`.
+route; if the section now looks timid, `auis-spotlight`.
