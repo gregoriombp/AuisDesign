@@ -58,7 +58,7 @@ const INTERACTIVE =
 // The \b boundary only works on a CLEAN label: with the icon ligature glued on
 // ("deleteRemove") there is no boundary between "delete" and "Remove" and the
 // trigger slipped through. That is why `labelOf` strips the ligature first.
-const DESTRUCTIVE =
+export const DESTRUCTIVE =
   /\b(delete|remove|discard|destroy|erase|logout|sign out|log out|pay now|confirm payment|excluir|deletar|remover|apagar|descartar)\b/i
 
 /** A trigger that must not be re-clicked — by text or by explicit marking. */

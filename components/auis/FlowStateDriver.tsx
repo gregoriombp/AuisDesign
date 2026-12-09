@@ -13,6 +13,8 @@
  *   t:<text>   → clicks the first clickable whose text/aria-label/title
  *                matches (exact first, then `includes`, case-insensitive)
  *   c:<css>    → clicks the first match of the CSS selector
+ *   pt:<text>  → points at the text's target without clicking it
+ *   pc:<css>   → points at the selector's target without clicking it
  *   w:<ms>     → waits <ms> milliseconds
  *
  * E.g. /settings/organization?ge=t%3AEdit%20organization
@@ -33,11 +35,20 @@
  * clicks a destructive action (delete, remove, pay, sign out): the same rule
  * as the comment replay (`isDestructiveTarget`).
  *
- * Exception: a headless script can set `GE_AUTOPLAY_GLOBAL` before the load,
- * and the load's recipe then runs without the click. Each run records its
- * progress on `<html>` (`GE_ATTR`), which such a script reads to wait for the
- * end and name the step that failed. Steps are read and run in
- * `lib/auis/geRecipe.ts`.
+ * Exception: a headless script (`npm run states:smoke`) can set
+ * `GE_AUTOPLAY_GLOBAL` before the load, and the load's recipe then runs
+ * without the click. Each run records its progress on `<html>` (`GE_ATTR`),
+ * which such a script reads to wait for the end and name the step that failed.
+ * The element of the last step that had a target carries `data-ge-target`, so
+ * whoever photographs the screen knows where the recipe ended. Steps are read
+ * and run in `lib/auis/geRecipe.ts`.
+ *
+ * Cursor: in the main window, an arrow travels across the screen to the target
+ * of each step and shows the click (`lib/auis/geCursor.ts`). It leaves from
+ * the last point the person clicked: the item picked under "Interactions" or
+ * the "Replay" button. In the states matrix, the UX-flow previews (iframes)
+ * and headless scripts the recipe runs without a cursor. `pt:<text>` and
+ * `pc:<css>` take the arrow to a target without clicking it.
  * ──────────────────────────────────────────────────────────────────── */
 
 import { Suspense, useEffect, useRef, useState } from "react"
@@ -47,6 +58,14 @@ import { AuButton } from "@/components/ui/AuButton"
 import { fireClick } from "@auis/core/fireClick"
 import { findClickableByText } from "@auis/core/findClickable"
 import { isDestructiveTarget } from "@auis/ui/review/revealTrail"
+import {
+  approachWithGeCursor,
+  clearGeCursorRing,
+  pressGeCursor,
+  releaseGeCursor,
+  trackGePointer,
+} from "@/lib/auis/geCursor"
+import { markGeRunStart } from "@/lib/auis/geLeftovers"
 import {
   GE_ATTR,
   GE_AUTOPLAY_GLOBAL,
@@ -94,17 +113,40 @@ function markGe(status: GeStatus | null, failure?: { step: string; reason: GeFai
   }
 }
 
-function drive(recipe: string, isCancelled: () => boolean): Promise<GeResult> {
+/** The ring goes after the click: the target usually moves. */
+const RING_CLEAR_MS = 320
+
+function drive(recipe: string, isCancelled: () => boolean, animated: boolean): Promise<GeResult> {
   return runGeRecipe<HTMLElement>(recipe, {
     find: (step) =>
       step.kind === "css"
         ? document.querySelector<HTMLElement>(step.selector)
         : findClickableByText(step.text, { fuzzy: true }),
-    click: fireClick,
+    click: animated
+      ? (target) => {
+          fireClick(target)
+          setTimeout(clearGeCursorRing, RING_CLEAR_MS)
+        }
+      : fireClick,
     isDestructive: isDestructiveTarget,
     sleep,
     isCancelled,
+    approach: animated
+      ? async (target, step) => {
+          await approachWithGeCursor(target)
+          if (!step.point) await pressGeCursor()
+        }
+      : undefined,
+    onStepEnd: (_index, _step, target) => {
+      if (target) markTarget(target)
+    },
   })
+}
+
+/** Only the target of the most recent step carries the mark. */
+function markTarget(target: HTMLElement) {
+  document.querySelectorAll(`[${GE_ATTR.target}]`).forEach((previous) => previous.removeAttribute(GE_ATTR.target))
+  if (target.isConnected) target.setAttribute(GE_ATTR.target, "")
 }
 
 // useSearchParams requires Suspense on prerender — the wrapper keeps the layout
@@ -128,6 +170,10 @@ function FlowStateDriverInner() {
   const initialRecipe = useRef<string | null | undefined>(undefined)
 
   useEffect(() => {
+    trackGePointer()
+  }, [])
+
+  useEffect(() => {
     if (initialRecipe.current === undefined) initialRecipe.current = recipe
     if (!recipe) {
       // Param removed (scenario change, mode exit): just clear the badge. A run
@@ -147,15 +193,21 @@ function FlowStateDriverInner() {
     let alive = true
     const run = ++latestRun
     const superseded = () => run !== latestRun
+    const animated = !inSameOriginFrame() && !autoplayRequested()
     setStatus("driving")
     setFailedStep(null)
     setBlocked(false)
     markGe("driving")
     // Post-hydration (or post-navigation) breather before the first click.
     sleep(GE_START_DELAY_MS)
-      .then(() => drive(recipe, superseded))
+      .then(() => {
+        // What is already open at this point belongs to the scenario, not to the recipe.
+        if (animated && !superseded()) markGeRunStart()
+        return drive(recipe, superseded, animated)
+      })
       .then((result) => {
         if (result.status === "cancelled" || superseded()) return
+        if (animated) releaseGeCursor()
         if (result.status === "failed") {
           markGe("failed", result)
           console.warn(

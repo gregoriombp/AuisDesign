@@ -1,0 +1,6 @@
+[
+  {
+    "pattern": "fonts\\.gstatic\\.com",
+    "reason": "Headless Chrome blocks Google Fonts over CORS; it does not happen in a person's browser."
+  }
+]

@@ -8,6 +8,7 @@ import {
   geRecipeBudgetMs,
   parseGeRecipe,
   runGeRecipe,
+  runGeSteps,
   type GeRunnerDeps,
   type GeStep,
 } from "../geRecipe"
@@ -94,4 +95,70 @@ test("geRecipeBudgetMs adds the initial delay, the waits and each click's worst 
     GE_START_DELAY_MS + 300 + 2 * (GE_STEP_TIMEOUT_MS + GE_SETTLE_MS),
   )
   assert.equal(geRecipeBudgetMs("w"), GE_START_DELAY_MS + GE_SETTLE_MS)
+})
+
+test("parseGeRecipe reads pt: and pc: as steps that only point", () => {
+  assert.deepEqual(parseGeRecipe("pt:Save>>pc:[data-x]"), [
+    { raw: "pt:Save", kind: "text", text: "Save", point: true },
+    { raw: "pc:[data-x]", kind: "css", selector: "[data-x]", point: true },
+  ])
+})
+
+test("a step that only points waits for its target and does not click", async () => {
+  const { deps, clicked } = harness((step, now) => (now >= 600 ? byLabel(step) : null))
+  assert.deepEqual(await runGeRecipe("pt:Channel column>>t:Open", deps), { status: "done" })
+  assert.deepEqual(clicked, ["Open"])
+})
+
+test("a step that only points fails when the target does not exist", async () => {
+  const { deps } = harness(() => null)
+  assert.deepEqual(await runGeRecipe("pc:[data-x]", deps), {
+    status: "failed",
+    step: "pc:[data-x]",
+    reason: "missing",
+  })
+})
+
+test("the cursor reaches the target before the click, and the click uses the target found after the trip", async () => {
+  const events: string[] = []
+  let found = 0
+  const { deps } = harness((step) => ({ label: `${byLabel(step).label}#${++found}` }))
+  deps.approach = async (target, step) => {
+    events.push(`approach ${target.label} ${step.point ? "points" : "clicks"}`)
+  }
+  deps.click = (target) => events.push(`click ${target.label}`)
+  assert.deepEqual(await runGeRecipe("t:Open>>pt:Channel", deps), { status: "done" })
+  assert.deepEqual(events, ["approach Open#1 clicks", "click Open#2", "approach Channel#3 points"])
+})
+
+test("the cursor does not approach a destructive target, but may point at one", async () => {
+  const events: string[] = []
+  const { deps, clicked } = harness((step) => ({ label: byLabel(step).label, destructive: true }))
+  deps.approach = async (target) => {
+    events.push(target.label)
+  }
+  assert.deepEqual(await runGeRecipe("pt:Delete>>t:Delete", deps), {
+    status: "failed",
+    step: "t:Delete",
+    reason: "destructive",
+  })
+  assert.deepEqual(events, ["Delete"])
+  assert.deepEqual(clicked, [])
+})
+
+test("the hooks wrap each step, and the next step waits for the hook to end", async () => {
+  const events: string[] = []
+  const { deps } = harness(byLabel)
+  deps.click = (target) => events.push(`click ${target.label}`)
+  deps.onStepStart = (index, step) => events.push(`start ${index} ${step.raw}`)
+  deps.onStepEnd = async (index, _step, target) => {
+    await Promise.resolve()
+    events.push(`end ${index} ${target?.label ?? "no target"}`)
+  }
+  assert.deepEqual(await runGeSteps(parseGeRecipe("w:200>>t:Open"), deps), { status: "done" })
+  assert.deepEqual(events, ["start 0 w:200", "end 0 no target", "start 1 t:Open", "click Open", "end 1 Open"])
+})
+
+test("geRecipeBudgetMs counts a step that only points as a click", () => {
+  assert.equal(geRecipeBudgetMs("pt:A"), GE_START_DELAY_MS + GE_STEP_TIMEOUT_MS + GE_SETTLE_MS)
 })
