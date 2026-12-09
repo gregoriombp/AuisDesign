@@ -17,11 +17,11 @@
   // `cssPath` must stay byte-identical to the kit's. If you change one there,
   // change it here.
   //
-  // Auis's own chrome (Review Mode, Edit Mode, the dot, State Mode) is never
-  // scanned or captured.
+  // Auis's own chrome (Review Mode, Edit Mode, the dot, State Mode, the recipe
+  // cursor) is never scanned or captured.
 
   const CHROME =
-    "[data-auis-ui],[data-auis-review],[data-auis-edit],[data-auis-states],[data-auis-dot],[data-auis-portal]"
+    "[data-auis-ui],[data-auis-review],[data-auis-edit],[data-auis-states],[data-auis-dot],[data-auis-portal],[data-auis-ge-cursor]"
   const inChrome = (el) => !!el.closest(CHROME)
 
   // ---- kit/core/src/elementAnchor.ts ------------------------------------

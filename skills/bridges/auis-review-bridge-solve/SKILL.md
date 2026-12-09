@@ -223,6 +223,18 @@ For each comment marked **implement**:
    the fix audits or creates copy that affects a decision, consequence, error,
    permission or recovery. Preserved copy, incidental labels and derived
    accessible names do not need the skill.
+   - **Fix it at the source.** Before editing the instance, find where what the
+     pin points at comes from: an `Au*`, an `.au-*` recipe, a token, or the
+     same snippet repeated on other screens (`grep` for the class, the prop or
+     the text). If it comes from there, the fix goes there and applies to every
+     occurrence: a local fix comes back on the next screen.
+   - **Change only the property asked for.** "Remove the blue" swaps the blue
+     and keeps the other colors; a limit stated in the pin ("only where the
+     background is affected") narrows the reach.
+   - **Show the reach in the reply:** list the other screens or components that
+     changed with it (route or file), so the user can check the radius without
+     being asked first. If the source is an `Au*` that many screens use and the
+     request may be for that screen only, ask first, in the thread.
 3. Mark the comment as `in_review`:
 
 ```bash

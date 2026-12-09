@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/AuDropdownMenu"
 import { AuSpinner } from "@/components/ui/AuSpinner"
 import { ModeFamilySwitch } from "@/components/auis/ModeFamilySwitch"
+import { OPEN_LAYER_SELECTOR, closeGeLeftovers } from "@/lib/auis/geLeftovers"
+import { useApplePlatform } from "@/lib/auis/useApplePlatform"
 import { matchScreenStates } from "@/lib/auis-states/registry"
+import { interactionScenario } from "@/lib/auis-states/scenarios"
 import type {
   ScreenStateAxis,
   ScreenStateInteraction,
@@ -85,18 +88,30 @@ export function StatesToolbar() {
   )
 
   // Fires (or clears) an interaction: writes ?ge= and the FlowStateDriver
-  // replays the clicks on the live screen. The interaction's `params` go in the
-  // same navigation, as switching each axis would; the other axes stay. Clearing
-  // removes only the ?ge=.
+  // replays the clicks on the live screen. The same navigation takes the screen
+  // to the scenario `states:smoke` validates the recipe in: its `params` and
+  // the `previewPath` query, with the other axes at their default. With an
+  // axis on another value the target might not exist, and the interaction
+  // would not finish. Before navigating, it closes what the previous
+  // interaction left open. Clearing removes only the ?ge=.
   const applyInteraction = React.useCallback(
-    (interaction: ScreenStateInteraction | null) => {
-      const params = new URLSearchParams(searchParams.toString())
-      if (interaction == null) params.delete("ge")
+    async (interaction: ScreenStateInteraction | null) => {
+      await closeGeLeftovers()
+      // Address read after the close: a modal may clear a param as it closes.
+      const params = new URLSearchParams(window.location.search)
+      if (interaction == null || !entry) params.delete("ge")
       else {
-        for (const [param, value] of Object.entries(interaction.params ?? {})) {
-          const axis = entry?.axes.find((candidate) => candidate.param === param)
-          if (value === axis?.defaultValue) params.delete(param)
-          else params.set(param, value)
+        const scenario = interactionScenario(entry, interaction)
+        for (const axis of entry.axes) {
+          const value = scenario[axis.param]
+          if (value == null || value === axis.defaultValue) params.delete(axis.param)
+          else params.set(axis.param, value)
+        }
+        // A `previewPath` query outside the axes (a role, an id) goes in only
+        // when missing, so the record the person opened is not swapped.
+        for (const [param, value] of Object.entries(scenario)) {
+          const isAxis = entry.axes.some((axis) => axis.param === param)
+          if (!isAxis && !params.has(param)) params.set(param, value)
         }
         params.set("ge", interaction.ge)
       }
@@ -104,7 +119,7 @@ export function StatesToolbar() {
       const qs = params.toString()
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     },
-    [entry, pathname, router, searchParams],
+    [entry, pathname, router],
   )
 
   // The active interaction is the current ?ge= whose scenario is still in the URL.
@@ -129,15 +144,33 @@ export function StatesToolbar() {
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return
-      const openLayer = document.querySelector(
-        "[data-radix-popper-content-wrapper], .au-modal-scrim, .au-sheet-scrim",
-      )
+      const openLayer = document.querySelector(OPEN_LAYER_SELECTOR)
       if (openLayer) return
       requestExit()
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [requestExit])
+
+  // ⌘⇧→ and ⌘⇧← (Ctrl outside macOS) walk the screen's interactions in menu
+  // order, and wrap around after the last one. The listener runs in capture:
+  // the shortcut works with the focus in a field of the modal the interaction
+  // opened.
+  React.useEffect(() => {
+    const queue = entry?.interactions
+    if (!queue || queue.length === 0) return
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey) return
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
+      e.preventDefault()
+      const step = e.key === "ArrowRight" ? 1 : -1
+      const at = activeInteraction ? queue.indexOf(activeInteraction) : -1
+      const index = at === -1 && step === -1 ? queue.length - 1 : (at + step + queue.length) % queue.length
+      if (queue[index] !== activeInteraction) void applyInteraction(queue[index])
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => window.removeEventListener("keydown", onKey, true)
+  }, [activeInteraction, applyInteraction, entry])
 
   return (
     <div
@@ -178,7 +211,7 @@ export function StatesToolbar() {
                 <InteractionsControl
                   interactions={entry.interactions}
                   active={activeInteraction}
-                  onApply={applyInteraction}
+                  onApply={(interaction) => void applyInteraction(interaction)}
                 />
               )}
             </>
@@ -296,7 +329,8 @@ function AxisControl({
  * ?ge=, with the scenario the recipe needs, and the FlowStateDriver replays the
  * clicks. Clicking the active interaction clears the ?ge= (toggle) and keeps
  * the axes. Items are identified by label: two identical recipes can need
- * different scenarios.
+ * different scenarios. With more than one interaction, the menu's footer shows
+ * the shortcut that walks the list.
  */
 function InteractionsControl({
   interactions,
@@ -307,6 +341,8 @@ function InteractionsControl({
   active: ScreenStateInteraction | null
   onApply: (interaction: ScreenStateInteraction | null) => void
 }) {
+  const modifier = useApplePlatform() ? "⌘" : "Ctrl+"
+
   const items: AuDropdownItem[] = [
     { id: "interactions-label", isLabel: true, label: "Interactions" },
     ...interactions.map(
@@ -317,6 +353,24 @@ function InteractionsControl({
         onSelect: () => onApply(i === active ? null : i),
       }),
     ),
+    ...(interactions.length > 1
+      ? [
+          { id: "interactions-shortcut-separator", separator: true as const },
+          {
+            id: "interactions-shortcut",
+            isLabel: true as const,
+            label: (
+              <span className="flex items-center justify-between gap-4">
+                <span>Next and previous</span>
+                <span className="inline-flex items-center gap-2 tabular-nums">
+                  <kbd aria-label={`${modifier} Shift Right arrow`}>{modifier}⇧→</kbd>
+                  <kbd aria-label={`${modifier} Shift Left arrow`}>{modifier}⇧←</kbd>
+                </span>
+              </span>
+            ),
+          },
+        ]
+      : []),
   ]
 
   return (

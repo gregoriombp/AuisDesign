@@ -194,11 +194,16 @@ Registry entries declare, per route: `axes` (a query param each, built with
 `axisFromRecord<Union>` so an unlabeled union member fails `npm run typecheck`),
 optional shared axes reused by reference, `interactions` (`?ge=` click recipes
 replayed by `FlowStateDriver` — `t:<text>` clicks the first clickable whose text
-matches, `c:<css>` clicks a selector, `w:<ms>` waits, steps joined by `>>`), and
+matches, `c:<css>` clicks a selector, `pt:<text>` and `pc:<css>` point at a
+target without clicking it, `w:<ms>` waits, steps joined by `>>`), and
 `previewPath` when the route has a dynamic segment. An interaction whose target
 exists only in one scenario (edit mode, a wizard step) declares it in `params`,
-as values of the screen's own axes: picking it in State Mode writes those params
-and the `?ge=` in one navigation. Labels are unique per screen, and
+as values of the screen's own axes. Picking an interaction in State Mode opens
+the scenario it is validated in (its `params` and the `previewPath` query, the
+other axes at their default) and the `?ge=` in one navigation, after closing
+what the previous interaction left open (`lib/auis/geLeftovers.ts`), so it runs
+with the other axes on any value. ⌘⇧→ and ⌘⇧← (Ctrl outside macOS) step to the
+next and the previous interaction of the screen. Labels are unique per screen, and
 `lib/auis-states/__tests__/registry.test.ts` rejects a param that is not an axis
 or a value outside its options. `matchScreenStates` returns
 the first matching entry, deepest first.
@@ -212,7 +217,15 @@ remove, pay, sign out). Each run records its progress on `<html>` (`data-ge-stat
 `awaiting`, `driving`, `done`, `failed`, plus `data-ge-failed-step` and
 `data-ge-fail-reason`), and a headless script that sets
 `window.__auisGeAutoplay = true` with `addInitScript` skips the Replay click — a
-URL cannot set it. A new run stops the previous one before its next click.
+URL cannot set it. A new run stops the previous one before its next click. The
+element of the last step with a target carries `data-ge-target`, so whoever
+photographs the screen after a recipe knows where it ended.
+
+In the main window an animated cursor (`lib/auis/geCursor.ts`) travels to the
+target of each step and shows the click. It leaves from the last point the
+person clicked (the interaction picked in the menu, or the Replay button),
+respects `prefers-reduced-motion`, and is absent in the states matrix, the
+UX-flow previews and headless runs, where the recipe keeps its usual pace.
 
 Two implementation patterns for a screen:
 
@@ -236,6 +249,12 @@ the traps it already sprung. The toolbar and Review Mode read the live address
 `/auis/states/example` is the worked Pattern B example (`app/auis/states/example/`).
 `auis-update-states` keeps the registry honest after a page changes; the matrix
 reads it through `/api/screen-states`, and `npm run states:pdf` prints it.
+`npm run states:list -- <route>` prints the URL of every scenario of a route
+(no server needed), and `npm run states:smoke` opens each one on the dev server,
+runs each recipe and fails on a console error, a hydration error or a step that
+does not find its target (`--only <text>` narrows it; known noise lives in
+`scripts/states-smoke-baseline.json`). All three, and `auis-deslop`, build the
+addresses with `lib/auis-states/scenarios.ts`.
 
 ## Architecture Rules
 

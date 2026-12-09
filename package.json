@@ -22,6 +22,8 @@
     "kit:build": "node kit/scripts/build.mjs",
     "kit:smoke": "node kit/scripts/smoke.mjs",
     "states:pdf": "node scripts/states-matrix-pdf.mjs",
+    "states:list": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./lib/__tests__/register-ts-loader.mjs scripts/states-list.mjs",
+    "states:smoke": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./lib/__tests__/register-ts-loader.mjs scripts/states-smoke.mjs",
     "chrome:build": "node kit/chrome/scripts/build.mjs",
     "chrome:test": "node kit/chrome/scripts/smoke.mjs"
   },

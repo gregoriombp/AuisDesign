@@ -27,7 +27,10 @@ Every write goes through the same-origin Review Bridge API
 (PUT /api/review-bridge/comments/:id), never the JSON files under
 review-bridge/data/. The bridge base is ${BRIDGE_BASE:-http://127.0.0.1:3000};
 BRIDGE_AGENT_TOKEN is sent when set. Pins are signed as the agent named by
-AGENT_ID (default "claude"); the server stamps kind, color and status "open".
+BRIDGE_AGENT_ID (AGENT_ID also works), or by the runtime (Claude Code:
+CLAUDECODE=1; Codex: CODEX_THREAD_ID). With neither the script stops: a fixed
+default signed Codex's pins as Claude. The server stamps kind, color and
+status "open".
 
 Re-running is safe: a finding is skipped when its first line already exists
 as an open, in-review or backlog comment on the same route path, or when this
@@ -103,9 +106,17 @@ def main():
         doc = json.load(fh)
     findings = doc.get("findings", [])
 
-    agent_id = os.environ.get("AGENT_ID", "claude")
+    agent_id = os.environ.get("BRIDGE_AGENT_ID") or os.environ.get("AGENT_ID")
+    if not agent_id:
+        # Codex wins: opened from a Claude Code shell, it inherits CLAUDECODE.
+        if os.environ.get("CODEX_THREAD_ID"):
+            agent_id = "codex"
+        elif os.environ.get("CLAUDECODE") == "1":
+            agent_id = "claude"
+        else:
+            fail("set BRIDGE_AGENT_ID to your name (claude, codex or grok).")
     if agent_id not in AGENTS:
-        fail(f"AGENT_ID={agent_id!r} is not a bridge agent ({', '.join(AGENTS)}).")
+        fail(f"BRIDGE_AGENT_ID={agent_id!r} is not a bridge agent ({', '.join(AGENTS)}).")
 
     base = os.environ.get("BRIDGE_BASE", "http://127.0.0.1:3000").rstrip("/")
     bridge = f"{base}/api/review-bridge"

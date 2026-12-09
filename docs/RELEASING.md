@@ -173,3 +173,10 @@ Keep it that way.
   fields and every new project started with a modified lockfile right after the
   CLI's own first commit. A lockfile that is missing or does not parse is left
   as it is.
+- `0.5.3` — the package README counts 39 agent skills (it said 38). No code
+  change: `auis-deslop`, the State Mode cursor and shortcuts, and the
+  `states:list` / `states:smoke` scripts reached `npx @auis/cli@latest` the
+  moment they landed on `main`. The kit stays at 0.2.0: the only kit change
+  (`DESTRUCTIVE` exported from `kit/ui/src/review/revealTrail.ts`) is read by
+  this repository's scripts from source, and an installed app never imports
+  it.

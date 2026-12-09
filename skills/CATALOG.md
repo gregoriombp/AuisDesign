@@ -1,10 +1,10 @@
 # Auis Skills — Catalog
 
-> Generated from `skills/registry.json` (`npm run skills:catalog`). **38 skills.** Single source of truth in `skills/<capability>/<name>/`. The auto-discovery trees `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex/Cursor) are **generated** by `npm run skills:sync`.
+> Generated from `skills/registry.json` (`npm run skills:catalog`). **39 skills.** Single source of truth in `skills/<capability>/<name>/`. The auto-discovery trees `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex/Cursor) are **generated** by `npm run skills:sync`.
 
 **Legend:** 🟣 Claude · 🟠 Codex/Cursor · 🌐 Cowork (generic / zeroed) · ⭐ recommended set · ◐ has a `SKILL.codex.md` variant · _legacy_ neutralized · _superseded_ still works here, new work goes to its successor (listed at the end).
 
-## Design System (17)
+## Design System (18)
 
 | Skill | Platform | Origin | Tags | What it does |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@
 | `auis-critique` | 🟣🟠 | repo | — | Design-quality critique of one route, delivered as Review Mode pins instead of a throwaway report. Reads AGENTS.md, PRODUCT_CONTEXT.md and the route ( |
 | `auis-design-system-audit` | 🟣🟠 | repo | — | Audit the Auis design system for internal consistency across tokens, components, showcases, navigation, and page usage. |
 | `auis-design-system-foundation` | 🟣🟠 | repo | — | Bootstrap or update the Auis design system foundation from a visual reference. This is the only skill allowed to create or change tokens. |
+| `auis-deslop` | 🟣🟠 | repo | — | Finds and cleans AI slop on one or more routes, in every State Mode state: runs the Auis slop probe, sorts each finding by its owner (the route, an Au |
 | `auis-foundation` | 🟣🟠🌐 | cowork | ⭐ | Sets up a complete Auis design system in a Next.js + shadcn/ui project starting from any visual reference — a screenshot, Figma URL, Dribbble shot, Be |
 | `auis-foundation-health` | 🟣🟠 | repo | — | Read-only health check of the design-system foundation in app/globals.css. Reports incomplete color scales, channels out of sync, semantic aliases tha |
 | `auis-foundation-update` | 🟣🟠 | repo | — | INCREMENTALLY updates the foundation tokens of the Auis design system in app/globals.css (color, typography, spacing, radius, shadow, motion) — additi |
@@ -92,7 +93,7 @@ The 🌐 ones (origin `cowork`) are the **published generic** versions — prefe
 
 ## Platforms
 
-Of the 38: 37 on Claude+Codex, 1 Claude-only (`auis-edit-bridge-solve`). 8 have their own Codex variant (◐).
+Of the 39: 38 on Claude+Codex, 1 Claude-only (`auis-edit-bridge-solve`). 8 have their own Codex variant (◐).
 
 ## Superseded
 

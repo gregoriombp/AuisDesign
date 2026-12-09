@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generated": "2026-11-30",
-  "count": 38,
+  "generated": "2026-12-09",
+  "count": 39,
   "skills": [
     {
       "name": "auis-edit-bridge-solve",
@@ -211,6 +211,20 @@
       "supersededBy": null,
       "divergent": false,
       "description": "Bootstrap or update the Auis design system foundation from a visual reference. This is the only skill allowed to create or change tokens."
+    },
+    {
+      "name": "auis-deslop",
+      "capability": "design-system",
+      "origin": "repo",
+      "platforms": [
+        "claude",
+        "codex"
+      ],
+      "recommended": false,
+      "legacy": false,
+      "supersededBy": null,
+      "divergent": false,
+      "description": "Finds and cleans AI slop on one or more routes, in every State Mode state: runs the Auis slop probe, sorts each finding by its owner (the route, an Au* component, the foundation), fixes the route's own tells in place, an"
     },
     {
       "name": "auis-foundation",
