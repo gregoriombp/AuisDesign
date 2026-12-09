@@ -19,7 +19,7 @@ Conventions for any AI Agent (Claude Code, Codex, Cursor, etc.) working in this 
 - Use current repo docs over external memories. Current local development is
   loopback-only, and the active Auis surfaces are listed in `AUIS.md`.
 - Do not scan ignored/generated folders for product context: `.next/`,
-  `.agents/`, `.claude/worktrees/`, `node_modules/`,
+  `.agents/`, `.claude/worktrees/`, `node_modules/`, `output/`,
   `review-bridge/data/`, and `flow-bridge/data/`.
 - Keep new instructions short and canonical. Prefer updating this file or
   `PRODUCT_CONTEXT.md` over creating new memory/docs files.
@@ -186,10 +186,11 @@ the gitignored `app/auis/_data/brand.runtime.json` (default lives in
 | `auis-critique` | Design-quality and accessibility critique of one route (hierarchy, primary task, DS consistency, states, contrast, labels, headings, target size). Files each P0–P2 finding as an open Review Mode pin through `/api/review-bridge/*`; never edits code. Fix them afterwards with `auis-review-bridge-solve`. |
 | `auis-affordance-audit` | Walks one route as a first-time user, hovering everything, and pins each static element that should explain or act: jargon with no explanation, a status you cannot change or learn why, an entity name with no link, something that looks clickable and does nothing. Read-only; reuses `auis-critique`'s probe and poster. Proposes no control the code does not already back. |
 | `auis-simplify` | Strips one route or section to its essence (redundant elements, repeated information, nested boxes, competing actions). Writes a cut plan, then applies it with existing `Au*` and tokens in every State Mode state. |
+| `auis-deslop` | Finds and cleans AI slop on a route in every State Mode state: an in-page probe (tiny text, contrast, em dash and filler in copy, nested boxes, `transition-all`, flat hierarchy…) sorts each finding by owner (route, `Au*`, foundation), fixes the route's own tells in place, and proves with `before`/`kept` that no link, button or field was lost. "strong" also fixes the `Au*` and the token, in a disposable worktree. |
 | `auis-spotlight` | Raises one named section to the conviction the rest of the product has, with existing recipes, tokens and `Au*` only. Touches nothing outside the target. |
 | `auis-motion` | Adds motion only where it explains feedback, state, continuity or one earned moment, with the `--dur-*`/`--ease-*` tokens, the `Au*` overlays that already animate, and a reduced-motion path for each animation. |
 | `auis-foundation-health` | Read-only health check of `globals.css`: incomplete scales, channels out of sync, parallel alias ramps, loose hex, contrast of the existing fg/bg pairs (WCAG + APCA, light and dark), typography drift, font contract. Edits nothing; approved fixes go to `auis-foundation-update`. |
-| `auis-update-states` | Register a screen's states in State Mode (`lib/auis-states/registry.ts`): axes (`?state=`, `?plan=`…), `?ge=` interactions, `previewPath`. Run after adding/removing a page state, modal, redirect or whole screen so `/auis/states` stays honest. Rules: `AUIS.md` → "State Mode" (the URL is the source of truth). |
+| `auis-update-states` | Register a screen's states in State Mode (`lib/auis-states/registry.ts`): axes (`?state=`, `?plan=`…), `?ge=` interactions, `previewPath`. Run after adding/removing a page state, modal, redirect or whole screen so `/auis/states` stays honest; `npm run states:smoke -- --only "<screen>"` then proves each recipe still finishes. Rules: `AUIS.md` → "State Mode" (the URL is the source of truth). |
 | `shadcn` | Consult shadcn docs/registry/CLI for primitives. It is a support skill only: all repo rules above still win (`Au*` wrapper, existing tokens, Material Symbols by default). |
 | `prose-sweep` | Audits, or on request cuts, comments and JSDoc that only restate the code, so agents keep invariants instead of stale prose. Support skill; reports unless asked to apply. |
 
@@ -228,6 +229,7 @@ The DS skills are **generic and Au-prefix-blind** — they emit `components/Cust
 | Critique design quality / accessibility of a route | `auis-critique` | `design:design-critique`, `design:accessibility-review` (they return a report; this files pins) |
 | Revise in-product copy / microcopy | `auis-ux-writing` | `ux-copy` (generic, EN), `auis-brand-voice` (marketing voice) |
 | Simplify, amplify or animate a screen | `auis-simplify`, `auis-spotlight`, `auis-motion` | Generic `distill`, `bolder`, `animate` skills installed globally (they do not know the `Au*` components, the tokens or State Mode) |
+| Remove the AI slop of a screen | `auis-deslop` | Generic slop detectors installed globally (they read one URL, not every State Mode state, and do not know who owns the element) |
 
 **Setup-only / neutralized skills (kept as a record, do NOT trigger).** Four generic
 Au-blind skills survive on disk from the Auis initial setup, but their

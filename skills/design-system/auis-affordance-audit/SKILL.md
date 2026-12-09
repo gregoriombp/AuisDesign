@@ -90,7 +90,7 @@ default state. Without reading anything in the repository:
 
    ```js
    (() => {
-     const CHROME = "[data-auis-ui],[data-auis-review],[data-auis-edit],[data-auis-states],[data-auis-dot],[data-auis-portal]"
+     const CHROME = "[data-auis-ui],[data-auis-review],[data-auis-edit],[data-auis-states],[data-auis-dot],[data-auis-portal],[data-auis-ge-cursor]"
      const ACTS = "a[href],button,input,select,textarea,summary,[role=button],[role=link],[role=switch],[role=tab],[role=menuitem],[role=combobox],[tabindex]:not([tabindex='-1'])"
      const seen = new Set(), out = []
      for (const el of document.querySelectorAll("main *, aside *, [role=complementary] *")) {

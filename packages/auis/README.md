@@ -8,7 +8,7 @@ npx @auis/cli@latest my-product
 ```
 
 ```
-  auis  0.5.2
+  auis  0.5.3
   code-native design builder
 
   ✓ Template  main · tarball
@@ -37,7 +37,7 @@ codebase, and AI agents build against them under enforced rules:
 - **Edit Mode** — non-destructive visual edits that agents materialize into code.
 - **UX Flows as code** (`/auis/ux-flow`) — navigable flow diagrams that are React pages.
 - **State Mode** (`/auis/states`) — every registered screen in every state, side by side.
-- **38 agent skills** — execution contracts for Claude Code, Codex and Cursor.
+- **39 agent skills** — execution contracts for Claude Code, Codex and Cursor.
 
 ## Existing repository?
 

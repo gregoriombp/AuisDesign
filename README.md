@@ -23,7 +23,7 @@ Instead of designing in one tool and rebuilding in another, Auis gives you:
 - **Edit Mode** — non-destructive visual edits (text, tokens, variants, icons) that agents materialize into real code.
 - **UX Flows as code** — a dedicated hub (`/auis/ux-flow`) of navigable flow diagrams that are React pages, not static pictures, with comments, structural suggestions and compiled multi-scenario views.
 - **State Mode** — every registered screen rendered in every state, side by side (`/auis/states`), driven by URL params; switch states in place on any screen with ⌘⇧S.
-- **38 agent skills** — execution contracts that force any agent to reuse components, respect tokens, and register everything it builds.
+- **39 agent skills** — execution contracts that force any agent to reuse components, respect tokens, and register everything it builds.
 
 <p align="center">
   <a href="https://www.auis.design/features">
@@ -66,7 +66,7 @@ Try it without installing anything: [auis.design/demo/review](https://www.auis.d
 
 ## State Mode
 
-Every state of a screen is a URL. A screen registers its axes (`?state=`, `?plan=`…) in `lib/auis-states/registry.ts`, and `/auis/states` renders every registered screen in every registered state, side by side. Each cell is a real deep link. `auis-update-states` keeps the registry honest after a page changes.
+Every state of a screen is a URL. A screen registers its axes (`?state=`, `?plan=`…) in `lib/auis-states/registry.ts`, and `/auis/states` renders every registered screen in every registered state, side by side. Each cell is a real deep link. States that live behind a click (an open modal, a side panel) are `?ge=` interactions: picking one replays the clicks with an animated cursor, and ⌘⇧→ / ⌘⇧← step through them. `auis-update-states` keeps the registry honest after a page changes, and `npm run states:smoke` proves every state still opens and every interaction still finishes.
 
 <p align="center">
   <a href="https://www.auis.design/demo/states">
@@ -223,7 +223,7 @@ npm run skills:sync      # regenerate .claude/skills (Claude Code) + .agents/ski
 npm run skills:catalog   # regenerate skills/registry.json + skills/CATALOG.md
 ```
 
-38 skills across 6 capabilities — design system (incl. State Mode), UX flows, bridges (review/flow/edit/project), build & handoff, content, support. The recommended product-agnostic core: `auis-setup`, `auis-brand`, `auis-foundation`, `auis-voice`, `auis-component`, `auis-page`, `auis-flow`, `auis-audit`, `auis-handoff`. Full matrix: [skills/CATALOG.md](skills/CATALOG.md).
+39 skills across 6 capabilities — design system (incl. State Mode), UX flows, bridges (review/flow/edit/project), build & handoff, content, support. The recommended product-agnostic core: `auis-setup`, `auis-brand`, `auis-foundation`, `auis-voice`, `auis-component`, `auis-page`, `auis-flow`, `auis-audit`, `auis-handoff`. Full matrix: [skills/CATALOG.md](skills/CATALOG.md).
 
 ## Commands
 
@@ -236,6 +236,8 @@ npm run skills:catalog   # regenerate skills/registry.json + skills/CATALOG.md
 | `npm run ui:css` | Rebuild the review chrome's scoped stylesheet (`kit/ui`) |
 | `npm run mention:dry -- <commentId> <agent>` | Run the mention runner for one comment without opening the agent's CLI (`MENTION_DRY_RUN=1`; agents comma-separated, e.g. `claude,grok`) |
 | `npm run states:pdf` | Print the State Mode matrix to `auis-states-matrix.pdf` (needs a Chromium; see the script) |
+| `npm run states:list -- <route>` | Print the URL of every State Mode scenario of a route (no server needed) |
+| `npm run states:smoke` | Open every scenario on the dev server, run every `?ge=` recipe, and fail on a console error, a hydration error or a lost step (`--only <text>` narrows it) |
 | `npm run build` / `typecheck` / `lint` | Build / types / lint |
 | `npm run ds:check` | Design-system lint (hardcode debt, hand-rolled overlays). Takes file paths and `--json`; exits `2` on findings, `1` if the scan fails. Exceptions, with a reason, in `.auis/ds-check.json` or a `ds-check-disable` comment |
 | `npm run ds:hook -- on` | Optional, off by default: run `ds:check` as Claude Code hooks while an agent works (objective rules after each edit, the full set once per turn, never blocking twice). Meant for agents that drift from the rules. Writes `.claude/settings.local.json`; `off` removes it, `status` |

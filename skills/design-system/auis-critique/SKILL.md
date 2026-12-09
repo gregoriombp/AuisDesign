@@ -83,8 +83,10 @@ which queue you are writing to.
 A non-loopback `BRIDGE_BASE` that the user did not ask for: stop and ask. When
 `BRIDGE_AGENT_TOKEN` is set, `post-pins.py` sends it.
 
-Sign as the runtime that is running: `AGENT_ID=claude` (default), `codex` or
-`grok`. Any other id is rejected by the bridge.
+Sign as the runtime that is running: `BRIDGE_AGENT_ID=claude`, `codex` or
+`grok` (`AGENT_ID` also works). `post-pins.py` has no default: without the
+variable it uses the runtime (Claude Code or Codex) or stops, because a fixed
+default signed Codex's pins as Claude. Any other id is rejected by the bridge.
 
 ## 1. Read the context
 
@@ -265,7 +267,7 @@ Write the findings to a scratch file (not the repo), e.g.
 
 ```bash
 SKILL_DIR=.claude/skills/auis-critique   # .agents/skills/auis-critique under Codex
-BRIDGE_BASE=http://127.0.0.1:<port> AGENT_ID=claude \
+BRIDGE_BASE=http://127.0.0.1:<port> BRIDGE_AGENT_ID=<your id> \
   python3 "$SKILL_DIR/post-pins.py" "$TMPDIR/auis-critique-findings.json" --dry-run
 # read the plan, then run it again without --dry-run
 ```
@@ -343,7 +345,7 @@ file: the pins are the durable output.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Health passes but the route 404s | the server on that port is another app | find this app's port, set `BRIDGE_BASE` |
-| `400 unknown_agent_author` | `AGENT_ID` not in `kit/core/src/agentIdentity.ts` | use `claude`, `codex` or `grok` |
+| `400 unknown_agent_author` | `BRIDGE_AGENT_ID` not in `kit/core/src/agentIdentity.ts` | use `claude`, `codex` or `grok` |
 | `403 agent_auth_required` | deployment with auth | export `BRIDGE_AGENT_TOKEN` |
 | `400 invalid_comment` | a capture field is missing | recapture; the poster needs `url`, viewport metrics, `anchor`, `context` |
 | Pin shows at the top-left or on the wrong element | captured in a different state than the `url` reproduces | load the exact variant URL, open the overlay, recapture |
