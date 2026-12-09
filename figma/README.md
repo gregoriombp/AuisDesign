@@ -23,4 +23,4 @@ The agent cannot create or test prototype connections. The skills never claim to
 
 These files are the source. After editing one, update the published skill in Figma: **Add context → Skills → Manage skills**, select the skill, **Edit**, paste the new description and instructions, **Save**, then **Manage skill → Publish changes**. The description in Figma is the `description` line of the frontmatter; the instructions are everything below it.
 
-The skills in `skills/` are the repository versions of simplify, spotlight and motion, written for code, `Au*` components and State Mode. `auis-deslop` exists only for Figma.
+The skills in `skills/` are the repository versions of simplify, spotlight, motion and deslop, written for code, `Au*` components and State Mode.
