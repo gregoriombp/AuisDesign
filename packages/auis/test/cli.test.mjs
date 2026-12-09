@@ -234,6 +234,7 @@ describe("package", () => {
       ".git",
       ".github/readme",
       ".gitattributes",
+      "figma",
     ]) {
       assert.ok(PRUNE.includes(entry), `${entry} should be pruned`);
     }

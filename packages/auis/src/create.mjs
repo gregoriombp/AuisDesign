@@ -27,6 +27,8 @@ export const PRUNE = [
   "CODE_OF_CONDUCT.md",
   "docs/EXTRACTION-AUDIT.md",
   "docs/ds-cleanup-plan.md",
+  // The Figma agent skills: they are uploaded to Figma, not run in a project.
+  "figma",
   "packages",
 ];
 
