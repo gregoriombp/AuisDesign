@@ -1,65 +1,51 @@
-"use client"
-
-import * as React from "react"
-import Link from "next/link"
-import { AuButton } from "@/components/ui/AuButton"
-import { Icon } from "@/components/ui/Icon"
+import { AuisTopBar } from "@/components/auis/AuisTopBar"
 import { CommentsPanel } from "./_components/CommentsPanel"
 import { SuggestionsPanel } from "./_components/SuggestionsPanel"
 import { MembersPanel } from "./_components/MembersPanel"
 
-type Category = "comments" | "suggestions" | "team"
+type View = "comments" | "suggestions" | "team"
 
-const CATEGORIES: { id: Category; label: string; icon: string }[] = [
-  { id: "comments", label: "Comments", icon: "forum" },
-  { id: "suggestions", label: "Flow suggestions", icon: "lightbulb" },
-  { id: "team", label: "Team", icon: "group" },
-]
+// The page is the comments inbox. Flow suggestions and the team left the page
+// as tabs; each still answers at its own address (`?view=suggestions`,
+// `?view=team`), which is where the flow-bridge skill and the docs point.
+const VIEWS: Record<View, { title: string; lead: string }> = {
+  comments: {
+    title: "Pending",
+    lead: "Review Mode comments waiting on a decision.",
+  },
+  suggestions: {
+    title: "Flow suggestions",
+    lead: "Structural edits proposed in the UX Flow editor, waiting on a decision.",
+  },
+  team: {
+    title: "Team",
+    lead: "Who signs the comments and who can decide.",
+  },
+}
 
-export default function ReviewBridgePage() {
-  const [category, setCategory] = React.useState<Category>("comments")
+export default async function ReviewBridgePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string | string[] }>
+}) {
+  const { view: requested } = await searchParams
+  const view: View =
+    requested === "suggestions" || requested === "team" ? requested : "comments"
+  const { title, lead } = VIEWS[view]
 
   return (
-    <main className="min-h-screen bg-(--bg-canvas) text-(--fg-primary)">
-      <div className="max-w-5xl mx-auto px-8 py-12">
-        <Link href="/auis" className="no-underline">
-          <AuButton variant="ghost" size="sm" iconLeft="arrow_back">
-            Auis
-          </AuButton>
-        </Link>
+    <main className="min-h-screen bg-bg-muted text-fg-primary dark:bg-bg-canvas">
+      <div className="mx-auto max-w-(--content-default) px-5 pt-7 pb-24 md:px-10">
+        <AuisTopBar current="Review Bridge" />
 
-        <header className="mt-6 mb-8">
-          <p className="au-eyebrow mb-3">Review Bridge</p>
-          <h1 className="text-5xl font-semibold tracking-tight mb-3">Pending</h1>
-          <p className="text-lg text-(--fg-secondary) max-w-2xl">
-            Everything waiting on a decision in one place: Review Mode comments,
-            edit suggestions from the UX Flows and the people who review.
-            Approve, reject or discard.
-          </p>
+        <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-12 pb-9 md:pt-20 md:pb-12">
+          <h1 className="display-sm m-0">{title}</h1>
+          <p className="body-lg m-0 max-w-105 text-fg-secondary">{lead}</p>
         </header>
 
-        <div className="mb-8 inline-flex items-center gap-1 p-1 rounded-full bg-(--bg-muted) text-sm font-medium">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCategory(c.id)}
-              className={[
-                "px-4 py-1.5 rounded-full transition-colors inline-flex items-center gap-2",
-                category === c.id
-                  ? "bg-(--bg-raised) text-(--fg-primary) shadow-sm"
-                  : "text-(--fg-secondary) hover:text-(--fg-primary)",
-              ].join(" ")}
-            >
-              <Icon name={c.icon} size={16} />
-              {c.label}
-            </button>
-          ))}
-        </div>
-
-        {category === "comments" ? (
+        {view === "comments" ? (
           <CommentsPanel />
-        ) : category === "suggestions" ? (
+        ) : view === "suggestions" ? (
           <SuggestionsPanel />
         ) : (
           <MembersPanel />
