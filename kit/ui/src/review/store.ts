@@ -57,7 +57,7 @@ const ANONYMOUS_ACTOR: ReviewActor = { kind: "user", id: "anonymous", name: "Ano
 
 // Saved review accounts (multi-account). The CURRENT identity still lives in the
 // storage backend; the LIST of known accounts lives only in the browser's
-// localStorage — a local convenience to switch/add reviewers from the dot,
+// localStorage — a local convenience to switch/add reviewers from the toolbar,
 // with no new API.
 const ACCOUNTS_STORAGE_KEY = "auis-review:accounts"
 

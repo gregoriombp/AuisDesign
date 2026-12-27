@@ -14,8 +14,8 @@ description: >
 
 Keep the State Mode registry (`lib/auis-states/registry.ts`) faithful to the
 product, so that developers see **every scenario of each screen** side by side
-at `/auis/states` and flip states on the real screen from the floating dot
-(AuisDot → Modes → "Enter State Mode", or `⌘⇧S`).
+at `/auis/states` and flip states on the real screen from the floating Auis item
+(Auis menu → Modes → "Enter State Mode", or `⌘⇧S`).
 
 The golden rule (`AUIS.md` → "State Mode"): **the URL is the source of truth**
 — the State Mode toolbar only writes and clears query params. The registry is

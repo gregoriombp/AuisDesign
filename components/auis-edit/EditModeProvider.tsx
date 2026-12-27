@@ -45,7 +45,7 @@ type Editing = {
  * Live Edit Mode. ALWAYS mounted: the apply half (OverlayApplier) re-applies
  * this route's saved ops on every load so edits survive reload during normal
  * viewing. The authoring half (selection, inspector, inline text) only turns on
- * when `active` — toggled from the Auis dot or Cmd+Shift+E. Mutually
+ * when `active` — toggled from the Auis menu or Cmd+Shift+E. Mutually
  * exclusive with Review Mode.
  */
 export function EditModeProvider() {

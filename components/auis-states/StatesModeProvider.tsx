@@ -11,7 +11,7 @@ import { StatesToolbar } from "./StatesToolbar"
 
 /**
  * State Mode. Always mounted: self-gated on `active` of useStatesStore, toggled
- * by the dot or ⌘⇧S. Turns on a floating switcher that flips the registered
+ * by the Auis menu or ⌘⇧S. Turns on a floating switcher that flips the registered
  * scenarios of the current screen (lib/auis-states/registry.ts) by writing
  * query params — the URL is the only source of truth. Mutually exclusive with
  * Review and Edit.

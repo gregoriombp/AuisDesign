@@ -48,6 +48,15 @@
       --auis-tw-drop-shadow-color: initial;
       --auis-tw-drop-shadow-alpha: 100%;
       --auis-tw-drop-shadow-size: initial;
+      --auis-tw-backdrop-blur: initial;
+      --auis-tw-backdrop-brightness: initial;
+      --auis-tw-backdrop-contrast: initial;
+      --auis-tw-backdrop-grayscale: initial;
+      --auis-tw-backdrop-hue-rotate: initial;
+      --auis-tw-backdrop-invert: initial;
+      --auis-tw-backdrop-opacity: initial;
+      --auis-tw-backdrop-saturate: initial;
+      --auis-tw-backdrop-sepia: initial;
       --auis-tw-duration: initial;
       --auis-tw-ease: initial;
       --auis-tw-scale-x: 1;
@@ -93,6 +102,7 @@
     --ease-out: cubic-bezier(0, 0, .2, 1);
     --animate-spin: auis-spin 1s linear infinite;
     --animate-pulse: auis-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
+    --blur-md: 12px;
     --default-transition-duration: .15s;
     --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
     --default-font-family: var(--font-sans);
@@ -761,16 +771,8 @@
     right: calc(var(--spacing) * 2);
   }
 
-  [data-auis-ui] .bottom-4 {
-    bottom: calc(var(--spacing) * 4);
-  }
-
   [data-auis-ui] .left-0 {
     left: 0;
-  }
-
-  [data-auis-ui] .left-1\/2 {
-    left: 50%;
   }
 
   [data-auis-ui] .left-2\.5 {
@@ -1031,6 +1033,10 @@
     min-height: calc(var(--spacing) * 10);
   }
 
+  [data-auis-ui] .w-0 {
+    width: 0;
+  }
+
   [data-auis-ui] .w-0\.75 {
     width: calc(var(--spacing) * .75);
   }
@@ -1061,6 +1067,10 @@
 
   [data-auis-ui] .w-9 {
     width: calc(var(--spacing) * 9);
+  }
+
+  [data-auis-ui] .w-11 {
+    width: calc(var(--spacing) * 11);
   }
 
   [data-auis-ui] .w-14 {
@@ -1135,11 +1145,6 @@
     transform-origin: center;
   }
 
-  [data-auis-ui] .-translate-x-1\/2 {
-    --auis-tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
-    translate: var(--auis-tw-translate-x) var(--auis-tw-translate-y);
-  }
-
   [data-auis-ui] .-translate-y-1\/2 {
     --auis-tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
     translate: var(--auis-tw-translate-x) var(--auis-tw-translate-y);
@@ -1161,8 +1166,16 @@
     cursor: default;
   }
 
+  [data-auis-ui] .cursor-grab {
+    cursor: grab;
+  }
+
   [data-auis-ui] .cursor-pointer {
     cursor: pointer;
+  }
+
+  [data-auis-ui] .touch-none {
+    touch-action: none;
   }
 
   [data-auis-ui] .resize {
@@ -1425,8 +1438,14 @@
     background-color: var(--auis-bg-muted);
   }
 
-  [data-auis-ui] .bg-\(--auis-bg-raised\) {
+  [data-auis-ui] .bg-\(--auis-bg-raised\), [data-auis-ui] .bg-\(--auis-bg-raised\)\/40 {
     background-color: var(--auis-bg-raised);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    [data-auis-ui] .bg-\(--auis-bg-raised\)\/40 {
+      background-color: color-mix(in oklab, var(--auis-bg-raised) 40%, transparent);
+    }
   }
 
   [data-auis-ui] .bg-\(--auis-bg-surface\) {
@@ -1503,10 +1522,6 @@
 
   [data-auis-ui] .px-3\.5 {
     padding-inline: calc(var(--spacing) * 3.5);
-  }
-
-  [data-auis-ui] .px-4 {
-    padding-inline: calc(var(--spacing) * 4);
   }
 
   [data-auis-ui] .py-0 {
@@ -1855,6 +1870,12 @@
     filter: var(--auis-tw-blur, ) var(--auis-tw-brightness, ) var(--auis-tw-contrast, ) var(--auis-tw-grayscale, ) var(--auis-tw-hue-rotate, ) var(--auis-tw-invert, ) var(--auis-tw-saturate, ) var(--auis-tw-sepia, ) var(--auis-tw-drop-shadow, );
   }
 
+  [data-auis-ui] .backdrop-blur-md {
+    --auis-tw-backdrop-blur: blur(var(--blur-md));
+    -webkit-backdrop-filter: var(--auis-tw-backdrop-blur, ) var(--auis-tw-backdrop-brightness, ) var(--auis-tw-backdrop-contrast, ) var(--auis-tw-backdrop-grayscale, ) var(--auis-tw-backdrop-hue-rotate, ) var(--auis-tw-backdrop-invert, ) var(--auis-tw-backdrop-opacity, ) var(--auis-tw-backdrop-saturate, ) var(--auis-tw-backdrop-sepia, );
+    backdrop-filter: var(--auis-tw-backdrop-blur, ) var(--auis-tw-backdrop-brightness, ) var(--auis-tw-backdrop-contrast, ) var(--auis-tw-backdrop-grayscale, ) var(--auis-tw-backdrop-hue-rotate, ) var(--auis-tw-backdrop-invert, ) var(--auis-tw-backdrop-opacity, ) var(--auis-tw-backdrop-saturate, ) var(--auis-tw-backdrop-sepia, );
+  }
+
   [data-auis-ui] .transition {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --auis-tw-gradient-from, --auis-tw-gradient-via, --auis-tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
     transition-timing-function: var(--auis-tw-ease, var(--default-transition-timing-function));
@@ -1863,6 +1884,12 @@
 
   [data-auis-ui] .transition-\[background-color\,color\,border-color\,filter\] {
     transition-property: background-color, color, border-color, filter;
+    transition-timing-function: var(--auis-tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--auis-tw-duration, var(--default-transition-duration));
+  }
+
+  [data-auis-ui] .transition-\[width\,opacity\] {
+    transition-property: width, opacity;
     transition-timing-function: var(--auis-tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--auis-tw-duration, var(--default-transition-duration));
   }
@@ -1925,7 +1952,15 @@
       text-decoration-line: underline;
     }
 
-    [data-auis-ui] .group-hover\/bthumb\:opacity-100:is(:where(.group\/bthumb):hover *), [data-auis-ui] .group-hover\/ethumb\:opacity-100:is(:where(.group\/ethumb):hover *), [data-auis-ui] .group-hover\/reply\:opacity-100:is(:where(.group\/reply):hover *), [data-auis-ui] .group-hover\/rethumb\:opacity-100:is(:where(.group\/rethumb):hover *) {
+    [data-auis-ui] .group-hover\/auis-float\:pointer-events-auto:is(:where(.group\/auis-float):hover *) {
+      pointer-events: auto;
+    }
+
+    [data-auis-ui] .group-hover\/auis-float\:w-6:is(:where(.group\/auis-float):hover *) {
+      width: calc(var(--spacing) * 6);
+    }
+
+    [data-auis-ui] .group-hover\/auis-float\:opacity-100:is(:where(.group\/auis-float):hover *), [data-auis-ui] .group-hover\/bthumb\:opacity-100:is(:where(.group\/bthumb):hover *), [data-auis-ui] .group-hover\/ethumb\:opacity-100:is(:where(.group\/ethumb):hover *), [data-auis-ui] .group-hover\/reply\:opacity-100:is(:where(.group\/reply):hover *), [data-auis-ui] .group-hover\/rethumb\:opacity-100:is(:where(.group\/rethumb):hover *) {
       opacity: 1;
     }
   }
@@ -1997,8 +2032,8 @@
       text-decoration-line: underline;
     }
 
-    [data-auis-ui] .hover\:opacity-90:hover {
-      opacity: .9;
+    [data-auis-ui] .hover\:opacity-70:hover {
+      opacity: .7;
     }
 
     [data-auis-ui] .hover\:brightness-95:hover {
@@ -2046,6 +2081,14 @@
     outline-style: none;
   }
 
+  [data-auis-ui] .focus-visible\:pointer-events-auto:focus-visible {
+    pointer-events: auto;
+  }
+
+  [data-auis-ui] .focus-visible\:w-6:focus-visible {
+    width: calc(var(--spacing) * 6);
+  }
+
   [data-auis-ui] .focus-visible\:opacity-100:focus-visible {
     opacity: 1;
   }
@@ -2081,6 +2124,14 @@
     outline-style: none;
   }
 
+  [data-auis-ui] .focus-visible\:ring-inset:focus-visible {
+    --auis-tw-ring-inset: inset;
+  }
+
+  [data-auis-ui] .active\:cursor-grabbing:active {
+    cursor: grabbing;
+  }
+
   [data-auis-ui] .disabled\:cursor-default:disabled {
     cursor: default;
   }
@@ -2095,6 +2146,18 @@
 
   [data-auis-ui] .disabled\:opacity-50:disabled {
     opacity: .5;
+  }
+
+  [data-auis-ui] .data-dragging\:pointer-events-auto[data-dragging] {
+    pointer-events: auto;
+  }
+
+  [data-auis-ui] .data-dragging\:w-6[data-dragging] {
+    width: calc(var(--spacing) * 6);
+  }
+
+  [data-auis-ui] .data-dragging\:opacity-100[data-dragging] {
+    opacity: 1;
   }
 
   [data-auis-ui] .data-\[side\=bottom\]\:slide-in-from-top-2[data-side="bottom"] {
@@ -3798,6 +3861,51 @@
 }
 
 @property --auis-tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-blur {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-invert {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false
+}
+
+@property --auis-tw-backdrop-sepia {
   syntax: "*";
   inherits: false
 }

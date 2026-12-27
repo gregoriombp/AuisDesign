@@ -2,7 +2,7 @@ import { getBridgeSession } from "../session";
 
 /**
  * Who am I for the Review Bridge — the client reads it ONCE and adapts the UI
- * (hide approve/reject, agent mentions, privacy toggle, the dot's panel). It is
+ * (hide approve/reject, agent mentions, privacy toggle, the Agents panel). It is
  * an informative mirror: the real permission is re-checked on every write
  * route, so lying here grants no power.
  */

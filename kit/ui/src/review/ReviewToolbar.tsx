@@ -10,6 +10,12 @@ import { OVERLAY_DATA_ATTR, REVIEW_Z } from "./constants"
 import { ReviewAvatar } from "./ReviewAvatar"
 import { useChromeHidden } from "../router"
 import { useChromeDismissStore } from "../chromeDismiss"
+import { AuisMark } from "../floating/AuisMark"
+import {
+  FLOATING_SURFACE,
+  FloatingFrame,
+  FloatingHandle,
+} from "../floating/FloatingFrame"
 import type { ReviewMode } from "@auis/core/types"
 
 // Mirrors the motion tokens in globals.css (--auis-dur-slow + --auis-ease-out) so the bar
@@ -29,6 +35,82 @@ export type ReviewModeLink = {
   /** The mode this toolbar belongs to — drawn pressed, not clickable. */
   active?: boolean
   onActivate?: () => void
+}
+
+/**
+ * The host's own menu (Auis: its shortcuts, the modes, the agents), drawn as
+ * the bar's last item before Close. The host gives the commands as data and the
+ * toolbar draws the trigger, so the item looks like the rest of the bar.
+ */
+export type ReviewToolbarMenu = {
+  /** Names the trigger and the menu. */
+  label: string
+  items: DropdownItem[]
+  /**
+   * Wraps the trigger, for a host that anchors a panel of its own on it (Auis
+   * opens the Agents panel there). It must pass its props on to the trigger.
+   */
+  anchor?: (trigger: React.ReactElement) => React.ReactElement
+}
+
+function ToolbarMenu({ menu }: { menu: ReviewToolbarMenu }) {
+  // Opened on CLICK, like the account menu: the toolbar stops `pointerdown`.
+  const [open, setOpen] = React.useState(false)
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+
+  // The toolbar stops `pointerdown`, so a click on another of its buttons never
+  // reaches Radix's "outside" listener and the menu would stay open. This one
+  // runs in the capture phase, before any stop, and closes the menu on every
+  // press outside the trigger and the floating layers.
+  React.useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      if (triggerRef.current?.contains(target)) return
+      if (target.closest("[data-radix-popper-content-wrapper]")) return
+      setOpen(false)
+    }
+    document.addEventListener("pointerdown", onPointerDown, true)
+    return () => document.removeEventListener("pointerdown", onPointerDown, true)
+  }, [open])
+
+  const trigger = (
+    <button
+      ref={triggerRef}
+      type="button"
+      onClick={() => setOpen((v) => !v)}
+      aria-label={menu.label}
+      title={menu.label}
+      className={[
+        "h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors",
+        open
+          ? "bg-(--auis-bg-hover) text-(--auis-fg-primary)"
+          : "text-(--auis-fg-secondary) hover:bg-(--auis-bg-hover) hover:text-(--auis-fg-primary)",
+      ].join(" ")}
+    >
+      <Icon name="tune" size={16} />
+    </button>
+  )
+  return (
+    <DropdownMenu
+      side="top"
+      align="end"
+      sideOffset={10}
+      aria-label={menu.label}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={menu.anchor ? menu.anchor(trigger) : trigger}
+      items={menu.items}
+    />
+  )
+}
+
+/** Takes the side that is not on show out of the tab order and the reading. */
+function useInert<T extends HTMLElement>(ref: React.RefObject<T | null>, inert: boolean) {
+  React.useEffect(() => {
+    ref.current?.toggleAttribute("inert", inert)
+  }, [ref, inert])
 }
 
 function ModeLinks({ modes }: { modes: ReviewModeLink[] }) {
@@ -186,14 +268,23 @@ function AccountAvatarMenu() {
   )
 }
 
-export function ReviewToolbar({ modes }: { modes?: ReviewModeLink[] }) {
+export function ReviewToolbar({
+  modes,
+  menu,
+  hideAtRest = false,
+}: {
+  modes?: ReviewModeLink[]
+  menu?: ReviewToolbarMenu
+  /** Hides the collapsed item (the host has another bar in its place). */
+  hideAtRest?: boolean
+}) {
   const chromeHidden = useChromeHidden()
   const dismissed = useChromeDismissStore((s) => s.dismissed)
   const active = useReviewStore((s) => s.active)
   // `?chrome=0` (states matrix iframes, the PDF generator) hides everything.
-  // "Hide until refresh" hides only the collapsed pill: Cmd+Shift+Y still opens
-  // the bar.
-  const hidden = chromeHidden || (dismissed && !active)
+  // "Hide until refresh" and `hideAtRest` hide only the collapsed item:
+  // Cmd+Shift+Y still opens the bar.
+  const hidden = chromeHidden || (!active && (dismissed || hideAtRest))
   const sheetOpen = useReviewStore((s) => s.sheetOpen)
   const toggleSheet = useReviewStore((s) => s.toggleSheet)
   const toggleActive = useReviewStore((s) => s.toggleActive)
@@ -237,20 +328,19 @@ export function ReviewToolbar({ modes }: { modes?: ReviewModeLink[] }) {
 
   const target = widths ? (active ? widths.bar : widths.pill) : undefined
 
+  useInert(barRef, !active)
+  useInert(pillRef, active)
+
   if (hidden) return null
 
   return (
-    <div
+    <FloatingFrame
       {...{ [OVERLAY_DATA_ATTR]: "" }}
       ref={stopDismiss}
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 pointer-events-none"
       style={{ zIndex: REVIEW_Z.toolbar }}
     >
       <div
-        className={[
-          "pointer-events-auto relative h-11 rounded-full overflow-hidden bg-(--auis-bg-raised) shadow-lg",
-          active ? "ring-1 ring-(--auis-border-subtle)" : "",
-        ].join(" ")}
+        className={`pointer-events-auto relative h-11 rounded-full overflow-hidden ${FLOATING_SURFACE}`}
         style={{
           width: target != null ? target : "auto",
           transitionProperty: "width",
@@ -268,6 +358,8 @@ export function ReviewToolbar({ modes }: { modes?: ReviewModeLink[] }) {
           ].join(" ")}
           style={{ transitionDuration: "150ms", transitionTimingFunction: EXPAND_EASE }}
         >
+          <FloatingHandle />
+
           {modes && modes.length > 0 && (
             <>
               <ModeLinks modes={modes} />
@@ -337,6 +429,7 @@ export function ReviewToolbar({ modes }: { modes?: ReviewModeLink[] }) {
           >
             <Icon name="ios_share" size={16} />
           </button>
+          {menu && <ToolbarMenu menu={menu} />}
 
           <span className="h-5 w-px bg-(--auis-border-subtle)" />
 
@@ -351,28 +444,29 @@ export function ReviewToolbar({ modes }: { modes?: ReviewModeLink[] }) {
           </button>
         </div>
 
-        {/* Collapsed PILL — overlay shown while inactive (measured through pillRef). */}
+        {/* Collapsed ITEM — the symbol alone, shown while inactive (measured
+            through pillRef). The handle unfolds on hover. */}
         <div
           ref={pillRef}
           aria-hidden={active}
           className={[
-            "absolute inset-y-0 left-0 transition-opacity",
+            "absolute inset-y-0 left-0 flex items-center transition-opacity",
             active ? "opacity-0 pointer-events-none" : "opacity-100",
           ].join(" ")}
           style={{ transitionDuration: "150ms", transitionTimingFunction: EXPAND_EASE }}
         >
+          <FloatingHandle reveal="hover" />
           <button
             type="button"
             onClick={toggleActive}
             aria-label="Open Review Mode (⌘⇧Y)"
-            title="Review Mode · ⌘⇧Y"
-            className="h-full inline-flex items-center gap-2 px-4 whitespace-nowrap bg-(--auis-bg-inverse) text-(--auis-fg-on-inverse) hover:opacity-90 body-xs font-medium"
+            title="Open Review Mode (⌘⇧Y)"
+            className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full text-(--auis-fg-primary) outline-hidden transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--auis-border-strong)"
           >
-            <Icon name="rate_review" size={14} />
-            Review
+            <AuisMark height={16} />
           </button>
         </div>
       </div>
-    </div>
+    </FloatingFrame>
   )
 }

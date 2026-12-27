@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import "./globals.css"
 import { BrandProvider } from "@/app/auis/_data/BrandProvider"
 import { getBrand } from "@/app/auis/_data/brand"
-import { AuisDot } from "@/components/auis/AuisDot"
 import { FlowStateDriver } from "@/components/auis/FlowStateDriver"
 import { EditModeProvider } from "@/components/auis-edit/EditModeProvider"
 import { AuisReview } from "@/components/auis/AuisReview"
@@ -23,7 +22,9 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const brand = await getBrand()
-  const dotEnabled = process.env.NEXT_PUBLIC_AUIS_DOT_DISABLED !== "true"
+  // The collapsed Auis item (the floating symbol) leaves the screen with this
+  // flag; the shortcuts still open the bars.
+  const itemHidden = process.env.NEXT_PUBLIC_AUIS_DOT_DISABLED === "true"
 
   return (
     <html lang="en">
@@ -53,11 +54,10 @@ export default async function RootLayout({
           <AuToastProvider>
             <NextReviewRouter>
               {children}
-              <AuisReview />
+              <AuisReview hideAtRest={itemHidden} />
               <EditModeProvider />
               <StatesModeProvider />
               <FlowStateDriver />
-              {dotEnabled ? <AuisDot /> : null}
             </NextReviewRouter>
           </AuToastProvider>
         </BrandProvider>

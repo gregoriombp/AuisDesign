@@ -3,8 +3,8 @@
 // the host product defines: these are the bridge operators, matching the
 // ReviewActor identities the skills already post as (`{ kind: "agent", id, name }`).
 //
-// Single source of truth for: the "@" mention menu, the Agents panel on the
-// floating Auis dot, the avatar mark and chip rendering for rendered mentions.
+// Single source of truth for: the "@" mention menu, the Agents panel in the
+// Auis menu, the avatar mark and chip rendering for rendered mentions.
 // What each agent can RUN (CLI, ceilings, models) lives in ./agentRuntime.
 
 import { AGENT_MARKS } from "./agentMarks"

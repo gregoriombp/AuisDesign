@@ -78,11 +78,13 @@ export default function ReviewModeFoundationPage() {
           <div className="flex items-start gap-3">
             <Icon name="draw" size={20} className="text-(--fg-tertiary) mt-0.5" />
             <p className="m-0 text-sm text-(--fg-secondary)">
-              Open the <strong>Auis dot</strong> (bottom-right corner) and pick{" "}
-              <strong>Enter Review Mode</strong>, click the <strong>Review</strong>{" "}
-              pill at the bottom of the screen, or hit <Kbd>⌘</Kbd>+<Kbd>⇧</Kbd>+
-              <Kbd>Y</Kbd>. Review, Edit and State modes are mutually exclusive —
-              the switch on the left of the pill jumps between them.
+              Click the <strong>Auis symbol</strong> floating at the bottom of
+              the screen, or hit <Kbd>⌘</Kbd>+<Kbd>⇧</Kbd>+<Kbd>Y</Kbd>. It opens
+              into the Review bar; the handle on its left edge drags it anywhere
+              on the screen. Review, Edit and State modes are mutually exclusive —
+              the switch on the left of the bar jumps between them, and the{" "}
+              <strong>Auis menu</strong> (the sliders icon before Close) holds
+              the shortcuts and the Agents panel.
             </p>
           </div>
           <p className="m-0 text-sm text-(--fg-secondary)">
@@ -104,7 +106,7 @@ export default function ReviewModeFoundationPage() {
           <Step number={1} title="Identify yourself">
             The first time you turn it on, pick a name, a color and an optional
             e-mail. Several accounts can live in the same browser — switch or add
-            one from the avatar in the pill.
+            one from the avatar in the bar.
           </Step>
           <Step number={2} title="Pick a mode">
             In the bottom bar: <Kbd>cursor</Kbd> captures nothing,{" "}
@@ -124,7 +126,7 @@ export default function ReviewModeFoundationPage() {
             the agents (<strong>@Claude</strong>, <strong>@Grok</strong>,{" "}
             <strong>@Codex</strong>); <code className="font-mono text-xs">/</code>{" "}
             lists the skills the mentioned agent can run. Nothing else is needed:
-            the mention is the request, and the agent&apos;s ceiling in the dot decides
+            the mention is the request, and the agent&apos;s ceiling in the Auis menu decides
             how far it may go. An agent switched off shows &quot;off&quot; in the menu.
           </Step>
           <Step number={5} title="Follow the thread">
@@ -144,7 +146,7 @@ export default function ReviewModeFoundationPage() {
       <Section
         id="agents"
         title="Agents"
-        lead="The mention is the request. Switch an agent on in the Auis dot, set its ceiling and mention it — the write itself opens the agent."
+        lead="The mention is the request. Switch an agent on in the Auis menu, set its ceiling and mention it — the write itself opens the agent."
       >
         <div className="grid sm:grid-cols-2 gap-4">
           <Card pill="Reply" variant="beta">

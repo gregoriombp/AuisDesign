@@ -18,7 +18,11 @@ import { ReviewCommentSheet } from "./ReviewCommentSheet"
 import { ReviewExportModal } from "./ReviewExportModal"
 import { ReviewIdentityModal } from "./ReviewIdentityModal"
 import { ReviewThreadPopover } from "./ReviewThreadPopover"
-import { ReviewToolbar, type ReviewModeLink } from "./ReviewToolbar"
+import {
+  ReviewToolbar,
+  type ReviewModeLink,
+  type ReviewToolbarMenu,
+} from "./ReviewToolbar"
 
 /**
  * Keeps the store's comment list current without asking the server for
@@ -68,7 +72,15 @@ function ReviewLiveSync() {
   return null
 }
 
-export function ReviewModeProvider({ modes }: { modes?: ReviewModeLink[] } = {}) {
+export function ReviewModeProvider({
+  modes,
+  menu,
+  hideAtRest,
+}: {
+  modes?: ReviewModeLink[]
+  menu?: ReviewToolbarMenu
+  hideAtRest?: boolean
+} = {}) {
   const hydrateIdentity = useReviewStore((s) => s.hydrateIdentity)
   const hydrateSession = useReviewStore((s) => s.hydrateSession)
 
@@ -234,7 +246,7 @@ export function ReviewModeProvider({ modes }: { modes?: ReviewModeLink[] } = {})
       <ReviewMagicCursor />
       <ReviewCommentPopover />
       <ReviewThreadPopover />
-      <ReviewToolbar modes={modes} />
+      <ReviewToolbar modes={modes} menu={menu} hideAtRest={hideAtRest} />
       <ReviewCommentSheet />
       <ReviewIdentityModal />
       <ReviewExportModal />

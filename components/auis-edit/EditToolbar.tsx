@@ -1,13 +1,17 @@
 "use client"
 
 import * as React from "react"
+import { FloatingFrame } from "@auis/ui/floating/FloatingFrame"
 import { Icon } from "@/components/ui/Icon"
+import { AUIS_BAR_SURFACE, AuisBarHandle } from "@/components/auis/AuisBar"
+import { AuisMenu } from "@/components/auis/AuisMenu"
 import { ModeFamilySwitch } from "@/components/auis/ModeFamilySwitch"
 import { EDIT_OVERLAY_DATA_ATTR, EDIT_Z } from "./constants"
 
-// Sibling of ReviewToolbar — SAME pill (rounded-full bg-raised border-subtle
-// shadow-lg px-1.5 py-1.5), SAME h-8 w-8 rounded-full buttons, SAME dividers.
-// Tool chrome consistent with Review Mode (the two never show up together).
+// Sibling of ReviewToolbar — SAME pill (rounded-full, translucent surface with
+// blur, px-1.5 py-1.5), SAME h-8 w-8 rounded-full buttons, SAME dividers, SAME
+// frame and position (`FloatingFrame`), and the Auis menu before the X. Tool
+// chrome consistent with Review Mode (the two never show up together).
 
 export function EditToolbar({
   openCount,
@@ -23,12 +27,14 @@ export function EditToolbar({
   onExit: () => void
 }) {
   return (
-    <div
+    <FloatingFrame
       {...{ [EDIT_OVERLAY_DATA_ATTR]: "toolbar" }}
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 pointer-events-none"
       style={{ zIndex: EDIT_Z.toolbar }}
     >
-      <div className="pointer-events-auto rounded-full bg-(--bg-raised) border border-(--border-subtle) shadow-lg px-1.5 py-1.5 flex items-center gap-1">
+      <div
+        className={`pointer-events-auto rounded-full px-1.5 py-1.5 flex items-center gap-1 ${AUIS_BAR_SURFACE}`}
+      >
+        <AuisBarHandle />
         {/* Mode switch (Review ↔ Edit) — same category as the review toolbar. */}
         <ModeFamilySwitch current="edit" />
 
@@ -80,6 +86,8 @@ export function EditToolbar({
           )}
         </button>
 
+        <AuisMenu />
+
         <span className="h-5 w-px bg-(--border-subtle)" />
 
         <button
@@ -92,6 +100,6 @@ export function EditToolbar({
           <Icon name="close" size={16} />
         </button>
       </div>
-    </div>
+    </FloatingFrame>
   )
 }

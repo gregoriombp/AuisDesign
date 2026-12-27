@@ -47,7 +47,7 @@ import { AuisReview } from "@auis/next/client"
 `<AuisReview />` brings the chrome's scoped styles, its fonts (Geist and
 Material Symbols Rounded, linked only when the page lacks them; pass
 `loadFonts={false}` to skip) and its own Suspense boundary. Open Review from the
-pill at the bottom of the page or with ⌘⇧Y.
+Auis symbol floating at the bottom of the page or with ⌘⇧Y.
 
 ## Options
 
