@@ -53,6 +53,22 @@ export function useAuisMenu() {
   // settings are read once, by `AuisReview`, which is always mounted.
   const isAdmin = sessionRole === "admin";
 
+  // A press anywhere outside the Agents panel closes it. Radix already does
+  // that, except for a press it never hears: the Review bar and the menu's
+  // trigger stop `pointerdown`. This listener runs in the capture phase, before
+  // any stop.
+  React.useEffect(() => {
+    if (!agentsOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-radix-popper-content-wrapper]")) return;
+      setAgentsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [agentsOpen]);
+
   const go = (href: string) => router.push(href);
 
   // The agents live in a panel of their own (switch + disclosure). The menu

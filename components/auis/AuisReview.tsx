@@ -59,6 +59,16 @@ export function AuisReview({ hideAtRest = false }: { hideAtRest?: boolean }) {
     void hydrateSession()
   }, [hydrateAgents, hydrateSession])
 
+  // Leaving Review (the X, the shortcut, another mode) closes the Agents panel
+  // for good: it must not come back by itself the next time Review opens.
+  React.useEffect(
+    () =>
+      useReviewStore.subscribe((state) => {
+        if (!state.active) setAgentsOpen(false)
+      }),
+    [setAgentsOpen],
+  )
+
   const menu: ReviewToolbarMenu = {
     label: AUIS_MENU_LABEL,
     items,

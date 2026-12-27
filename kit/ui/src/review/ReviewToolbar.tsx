@@ -106,11 +106,20 @@ function ToolbarMenu({ menu }: { menu: ReviewToolbarMenu }) {
   )
 }
 
-/** Takes the side that is not on show out of the tab order and the reading. */
-function useInert<T extends HTMLElement>(ref: React.RefObject<T | null>, inert: boolean) {
+/**
+ * Takes the side that is not on show out of the tab order and the reading.
+ * `mounted` says whether the toolbar is drawn: while it is hidden its nodes
+ * leave the page, and the ones that come back are new, so the attribute is set
+ * again on every return.
+ */
+function useInert<T extends HTMLElement>(
+  ref: React.RefObject<T | null>,
+  inert: boolean,
+  mounted: boolean,
+) {
   React.useEffect(() => {
-    ref.current?.toggleAttribute("inert", inert)
-  }, [ref, inert])
+    if (mounted) ref.current?.toggleAttribute("inert", inert)
+  }, [ref, inert, mounted])
 }
 
 function ModeLinks({ modes }: { modes: ReviewModeLink[] }) {
@@ -328,8 +337,8 @@ export function ReviewToolbar({
 
   const target = widths ? (active ? widths.bar : widths.pill) : undefined
 
-  useInert(barRef, !active)
-  useInert(pillRef, active)
+  useInert(barRef, !active, !hidden)
+  useInert(pillRef, active, !hidden)
 
   if (hidden) return null
 
