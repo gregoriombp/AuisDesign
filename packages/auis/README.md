@@ -83,15 +83,15 @@ With Review picked, `init` prints what it touches, and touches nothing else:
 
     create  app/api/review-bridge/[...path]/route.ts    15 lines — the bridge's catch-all route
     edit    app/layout.tsx                              +2 lines — one import, one <AuisReview /> before </body>
-    edit    package.json                                +1 dependency — @auis/next@^0.2.0
+    edit    package.json                                +1 dependency — @auis/next@^0.2.1
     edit    package-lock.json                           npm install
     append  .gitignore                                  4 lines, in a delimited block
     create  .auis/manifest.json                         what auis wrote, so uninstall can reverse it
     create  .auis/data/                                 the comment queue (gitignored)
 ```
 
-Then start your dev server and open Review from the pill at the bottom of the
-page, or with ⌘⇧Y (Ctrl+Shift+Y). The review chrome carries its own scoped
+Then start your dev server and open Review from the Auis symbol floating at the
+bottom of the page, or with ⌘⇧Y (Ctrl+Shift+Y). The review chrome carries its own scoped
 styles and fonts, so your pages render exactly as before.
 
 `init` never overwrites a file it did not create, and never touches `AGENTS.md`,
