@@ -43,7 +43,7 @@ import {
 } from "./modules.mjs";
 
 /** The kit version `init` writes. Kept equal to kit/next/package.json by a test. */
-export const KIT_VERSION = "0.2.0";
+export const KIT_VERSION = "0.2.1";
 export const KIT_PACKAGE = "@auis/next";
 export const MANIFEST_VERSION = 1;
 
@@ -474,7 +474,7 @@ export async function init({
     write(`      ${ELEMENT}            ${color.dim("← just before </body>")}`);
     write();
   }
-  write(`  ${color.bold("Review is installed.")} Start your dev server, then open Review with the pill at the bottom of the page or ${color.bold("⌘⇧Y")} ${color.dim("(Ctrl+Shift+Y)")}.`);
+  write(`  ${color.bold("Review is installed.")} Start your dev server, then open Review with the Auis symbol at the bottom of the page or ${color.bold("⌘⇧Y")} ${color.dim("(Ctrl+Shift+Y)")}.`);
   write(`  ${color.dim("Comments live in .auis/data. Agents read them at /api/review-bridge.")}`);
   write(`  ${color.dim("To take it all back out: npx @auis/cli uninstall")}`);
   write();
