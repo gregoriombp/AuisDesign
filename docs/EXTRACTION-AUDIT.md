@@ -15,7 +15,7 @@ first hosted those tools.
 - only the `Au*` components required by those builder surfaces.
 
 The root layout mounts the builder's global providers so Review Mode, Edit Mode,
-toasts, deep links, and the Auis dot work on product routes as well as builder
+toasts, deep links, and the floating Auis item work on product routes as well as builder
 routes. Set `NEXT_PUBLIC_AUIS_DOT_DISABLED=true` when a deployment should hide
 the floating entry point.
 
