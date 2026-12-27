@@ -15,7 +15,7 @@ import { Icon } from "@/components/ui/Icon"
 import { PROJECTS } from "./_data/projects"
 
 export const metadata: Metadata = {
-  title: "Projects",
+  title: "Import from Figma",
   description:
     "Flows imported from Figma — browse screen by screen and rebuild them in the design system.",
 }
@@ -40,7 +40,7 @@ export default function ProjectsIndex() {
 
         <header className="mt-6 mb-10">
           <p className="au-eyebrow mb-3">Projects</p>
-          <h1 className="text-5xl font-semibold tracking-tight mb-3">Projects</h1>
+          <h1 className="text-5xl font-semibold tracking-tight mb-3">Import from Figma</h1>
           <p className="text-lg text-(--fg-secondary) max-w-2xl">
             Flows imported from Figma become navigable projects. Open one to go
             screen by screen, restyle a screen with the current design system or
