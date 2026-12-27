@@ -11,7 +11,6 @@ import {
   AuEmptyTitle,
 } from "@/components/ui/AuEmpty"
 import { AuPill } from "@/components/ui/AuPill"
-import { AuStatCard } from "@/components/ui/AuStatCard"
 import { Icon } from "@/components/ui/Icon"
 import { useReviewStore } from "@auis/ui/review/store"
 import { getFlowMeta } from "../../ux-flow/_data/flow-meta"
@@ -42,7 +41,7 @@ function pad2(n: number): string {
 }
 function formatTimestamp(ts: number): string {
   const d = new Date(ts)
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} · ${pad2(
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}, ${pad2(
     d.getHours()
   )}:${pad2(d.getMinutes())}`
 }
@@ -66,7 +65,7 @@ function SuggestionCard({
   const meta = getFlowMeta(suggestion.flow)
   const inReview = suggestion.status === "in_review"
   return (
-    <div className="flex flex-col gap-3 px-4 py-3 rounded-md border border-(--border-subtle) bg-(--bg-raised)">
+    <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-bg-raised px-4 py-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
@@ -229,21 +228,25 @@ export function SuggestionsPanel() {
   }, [suggestions])
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <AuStatCard size="sm" icon="lightbulb" label="Pending" value={suggestions.length} />
-        <AuStatCard size="sm" icon="pending" label="Open" value={openCount} />
-        <AuStatCard size="sm" icon="hourglass_top" label="In review" value={inReviewCount} />
-      </div>
-
-      <div className="flex items-center justify-between gap-3">
-        <p className="m-0 body-xs text-(--fg-tertiary)">
-          Structural suggestions from the UX Flow editor. A skill materializes
-          them and attaches the receipt; only then can an admin apply or reopen.
-        </p>
-        <AuButton variant="ghost" size="sm" iconLeft="refresh" onClick={() => void refresh()}>
-          Refresh
-        </AuButton>
+    <section className="flex flex-col gap-5 rounded-2xl border border-border-subtle bg-bg-raised p-4 md:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="m-0 text-sm font-medium text-fg-primary tabular-nums">
+            {openCount} open, {inReviewCount} in review
+          </p>
+          <p className="m-0 max-w-2xl text-xs text-fg-secondary">
+            Structural suggestions from the UX Flow editor. A skill materializes
+            them and attaches the receipt; only then can an admin apply or reopen.
+          </p>
+        </div>
+        <AuButton
+          variant="ghost"
+          size="sm"
+          iconOnly="refresh"
+          aria-label="Refresh"
+          title="Refresh"
+          onClick={() => void refresh()}
+        />
       </div>
 
       {error && (
@@ -306,6 +309,6 @@ export function SuggestionsPanel() {
           })}
         </div>
       )}
-    </div>
+    </section>
   )
 }

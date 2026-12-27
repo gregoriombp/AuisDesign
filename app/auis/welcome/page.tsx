@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { getBrand } from "@/app/auis/_data/brand"
+import { AuisTopBar } from "@/components/auis/AuisTopBar"
 import { WelcomeForm } from "./_components/WelcomeForm"
 
 export const metadata: Metadata = {
@@ -15,14 +16,13 @@ export default async function AuisWelcome() {
   const brand = await getBrand()
 
   return (
-    <main className="min-h-screen bg-(--bg-canvas) text-(--fg-primary)">
-      <div className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-16">
-        <header className="flex flex-col gap-2">
-          <p className="au-eyebrow">Product Builder Platform</p>
-          <h1 className="text-3xl font-semibold tracking-tight m-0">
-            Set up your brand
-          </h1>
-          <p className="text-base text-(--fg-secondary) m-0 leading-relaxed">
+    <main className="min-h-screen bg-bg-muted text-fg-primary dark:bg-bg-canvas">
+      <div className="mx-auto max-w-(--content-default) px-5 pt-7 pb-24 md:px-10">
+        <AuisTopBar current="Setup" />
+
+        <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-12 pb-9 md:pt-20 md:pb-12">
+          <h1 className="display-sm m-0">Set up your brand</h1>
+          <p className="body-lg m-0 max-w-105 text-fg-secondary">
             Three things get your builder started: what your project is called,
             what it does, and the logo it wears. You can change all of them later.
           </p>

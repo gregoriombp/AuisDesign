@@ -180,8 +180,7 @@ routes — `npm run dev` is all you need. Then open the builder surfaces:
 | Review inbox | `/auis/styleguide/review` |
 | UX Flow hub | `/auis/ux-flow` |
 | State Mode matrix | `/auis/states` |
-| Projects workbench | `/auis/projects` |
-| Builder roadmap | `/auis/roadmap` |
+| Import from Figma | `/auis/projects` |
 
 Three modes are available on every screen: Review (⌘⇧Y), Edit (⌘⇧E) and State (⌘⇧S).
 

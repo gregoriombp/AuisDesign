@@ -18,16 +18,16 @@ that agents can resolve with user approval.
 |---|---|---|
 | Welcome | `/auis/welcome` | First-run setup form: project name, a one-line "what is your product", and a logo upload. Posts to `/api/setup`, which seeds the brand overlay the builder chrome reads. Also surfaced as a soft-gate card on the hub (`/auis`) until setup is done. |
 | Styleguide | `/auis/styleguide` | Live design system source: foundations, tokens, `Au*` components, brand, patterns, the Review Mode foundation page, the review inbox and the link to the State Mode matrix. |
-| Projects | `/auis/projects` | Workbench for imported projects/screens, design-system update requests, and build requests. The hub card is titled "Import from Figma". |
+| Projects | `/auis/projects` | Workbench for imported projects/screens, design-system update requests, and build requests. The hub card, the Auis menu and the page itself call it "Import from Figma". |
 | Product entry | `/auis/product` | Where the hub's product card lands while the product has no page: how to create the first one. Once a page exists it forwards to the first linkable route outside `app/auis` and `app/api` (the shipped root redirect does not count) and the hub links there directly. |
 | UX Flow hub | `/auis/ux-flow` | Gallery + sidebar of every UX flow. Each flow is its own page (`/auis/ux-flow/<slug>`) with the flow editor: screen previews, comments, structural suggestions, inline sub-flow expansion, and a changelog. Compiled ("golden-eye") views overlay several journeys in one graph. |
 | State Mode matrix | `/auis/states` | Every registered screen rendered in every registered state, side by side (iframes with `?chrome=0`). Each cell is a real deep link; `npm run states:pdf` exports the matrix. |
 | Review Inbox | `/auis/styleguide/review` | Inbox for comments created through Review Mode: filters, permalinks, approve / reject / reopen. |
-| Review Bridge (dashboard) | `/auis/review-bridge` | In-app view of the local queue: comments, UX-flow suggestions, and the team (identities + roles). |
+| Review Bridge (dashboard) | `/auis/review-bridge` | In-app inbox of the Review Mode comments. UX-flow suggestions and the team (identities + roles) are no longer tabs; each still opens at `?view=suggestions` and `?view=team`. |
 | Review Bridge (data) | `review-bridge/data/` | Runtime files written by the same-origin `/api/review-bridge/*` routes (gitignored). Not a server: there is nothing to start besides `npm run dev`. |
 | Flow Bridge (data) | `flow-bridge/data/` | Runtime files written by `/api/flow-suggestions` (gitignored). |
-| Design System Tweaks | `/auis/design-system-tweaks` | Controlled foundation/token experiments and visual impact checks. |
-| Roadmap | `/auis/roadmap` | Non-authoritative parking lot for ideas about the Auis builder itself. |
+| Design System Tweaks | `/auis/design-system-tweaks` | Controlled foundation/token experiments and visual impact checks. No longer listed on the hub or in the Auis menu; the route still opens by URL. |
+| Roadmap | `/auis/roadmap` | Non-authoritative parking lot for ideas about the Auis builder itself. No longer listed on the hub or in the Auis menu; the route still opens by URL. |
 
 ## Mental Model
 
@@ -58,7 +58,7 @@ yet.
   target context, so local agents can resolve them before the user approves or
   rejects the result.
 - **Three global modes:** the root layout mounts Review Mode (⌘⇧Y), Edit Mode
-  (⌘⇧E) and State Mode (⌘⇧S) providers, the floating dot (AuisDot) and the
+  (⌘⇧E) and State Mode (⌘⇧S) providers, the floating Auis item (AuisReview, with the Auis menu in its bars) and the
   `FlowStateDriver` so the tools work on product routes too. The modes are
   mutually exclusive.
 - **Skills as execution contracts:** agents use Auis skills to follow repo
@@ -143,8 +143,8 @@ server, no port and no token in local development.
   write is the event. Five gates, all required — never in production, only the
   admin's own writes, never a write authored by an agent (or agents would drive
   each other), only on creation (re-saving an old comment does not fire), and
-  only for an agent switched on in the Auis dot.
-- The dot's **Agents** panel has one row per agent: an on/off switch and a
+  only for an agent switched on in the Auis menu.
+- The menu's **Agents** panel has one row per agent: an on/off switch and a
   ceiling — **Reply** (read and answer) or **Edit** (change code, send to review,
   answer) — plus the model where there is a choice. The comment's wording can
   ask for less than the ceiling, never more; CLI flags enforce it

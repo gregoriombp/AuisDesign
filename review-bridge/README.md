@@ -132,7 +132,7 @@ effort) is `kit/core/src/agentRuntime.ts`.
 
 ### The Agents panel
 
-The Auis dot → **Agents** opens one row per agent: an on/off switch, a
+The Auis menu (the sliders icon on the floating bar) → **Agents** opens one row per agent: an on/off switch, a
 **ceiling** and, where there is a choice, the model.
 
 | Ceiling | Can | Cannot |

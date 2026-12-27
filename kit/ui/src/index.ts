@@ -2,7 +2,7 @@
 // own scoped styles. See docs/review-bridge-packages-plan.md (wave 2).
 export { ReviewChrome } from "./ReviewChrome"
 export { ChromeScope, useChromePortal } from "./ChromeScope"
-export type { ReviewModeLink } from "./review/ReviewToolbar"
+export type { ReviewModeLink, ReviewToolbarMenu } from "./review/ReviewToolbar"
 export {
   ReviewRouterProvider,
   browserRouter,

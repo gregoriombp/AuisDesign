@@ -8,7 +8,7 @@ import {
 } from "@auis/core/skills";
 
 // The actionable queue: open, user-authored comments that mention an agent the
-// user has switched ON in the Auis dot. Same settings as the mention trigger:
+// user has switched ON in the Auis menu. Same settings as the mention trigger:
 // ceiling Reply → "respond"; Edit → "act". Encodes the gate ONCE, server-side,
 // reusing the same parser the composer/chips use.
 //

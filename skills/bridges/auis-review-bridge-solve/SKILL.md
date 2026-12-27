@@ -175,7 +175,7 @@ options "run everything", "run only the high-confidence ones", "cancel").
 
 > **Auto mode.** When this skill runs inside a session the mention trigger
 > opened (`scripts/mention-prompt.md` — the agent is under the **Edit** ceiling
-> set in the Auis dot's Agents panel), the mention IS the approval: skip the
+> set in the Auis menu's Agents panel), the mention IS the approval: skip the
 > question, proceed with "run everything" scoped to the comment's `url`, and
 > flag it in the final summary. The user's gate is the inbox.
 

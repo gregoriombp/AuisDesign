@@ -21,19 +21,19 @@ Auis is a **Next.js product** (not documentation): the design system runs alongs
 |---|---|---|
 | Welcome | `/auis/welcome` | First-run setup (project name, one-liner, logo) → `/api/setup`; soft-gated from the hub until configured |
 | Styleguide | `/auis/styleguide` | Living foundations and component showcases; Layer B grows with the product |
-| Review Bridge (dashboard) | `/auis/review-bridge` | Local queue of comments + suggestions |
+| Review Bridge (dashboard) | `/auis/review-bridge` | Inbox of Review Mode comments; flow suggestions at `?view=suggestions`, team at `?view=team` |
 | Review Inbox | `/auis/styleguide/review` | Inbox for Review Mode comments |
 | UX Flow hub | `/auis/ux-flow` | Gallery + sidebar; one page per flow (`/auis/ux-flow/<slug>`) with the editor, comments, suggestions and compiled views |
 | State Mode matrix | `/auis/states` | Every registered screen in every URL-driven state; `npm run states:pdf` exports it |
 | Projects | `/auis/projects` | Workbench for imported screens/projects |
-| Design System Tweaks | `/auis/design-system-tweaks` | Controlled token experiments |
-| Roadmap | `/auis/roadmap` | Non-authoritative parking lot for builder ideas |
+| Design System Tweaks | `/auis/design-system-tweaks` | Controlled token experiments; off the hub and the Auis menu, opens by URL |
+| Roadmap | `/auis/roadmap` | Non-authoritative parking lot for builder ideas; off the hub and the Auis menu, opens by URL |
 
 ## Component layers
 
 Dependency is **one-way** (upper layers consume lower ones — see [`component-layers.md`](component-layers.md)):
 
-- **Builder chrome** — the review chrome is the `@auis/ui` package in `kit/ui` (canvas, pins, popovers, command menu, drawer, toolbar; mounted by `components/auis/AuisReview.tsx`), `components/auis-edit/` (toolbar, inspector, controls), `components/auis-states/` (State Mode provider + toolbar), `components/auis/` (AuisDot, ModeFamilySwitch, FlowStateDriver). The root layout mounts Review, Edit, State Mode, the state driver, and the dot globally; the three modes are mutually exclusive.
+- **Builder chrome** — the review chrome is the `@auis/ui` package in `kit/ui` (canvas, pins, popovers, command menu, drawer, toolbar; mounted by `components/auis/AuisReview.tsx`), `components/auis-edit/` (toolbar, inspector, controls), `components/auis-states/` (State Mode provider + toolbar), `components/auis/` (AuisMenu, AuisBar, ModeFamilySwitch, FlowStateDriver). The root layout mounts Review, Edit, State Mode, the state driver, and the dot globally; the three modes are mutually exclusive.
 - **Primitives** — `components/ui/` (30 `.tsx`: **26** `Au*` + `Icon.tsx` + three shadcn primitives, `badge.tsx`, `popover.tsx` and `radio-group.tsx`): the subset the Edit and State chrome imports (`AuButton`, `AuModal`, `AuSheet`, `AuDropdownMenu`, `AuInput`, `Icon`, …), plus the Review Bridge's own surfaces (`AuMentionMenu`/`AuMentionChip`) and Auis's mark (`AuLogo`). The review chrome carries its own copies in `kit/ui/src/primitives/`, so it installs into apps without these. The origin product's full catalog was **not** brought over.
 - **State/logic** — the review side lives in the kit: `kit/ui/src/review/` (store, hooks, reveal trail, voice, AI assist) and `kit/core/src/` (element anchoring, element context, client storage); then `lib/auis-edit/`, `lib/auis-states/` (registry, store, `useScreenStateOverride`, `useMirroredScenario`), `lib/hooks/`.
 - **Review Bridge packages (`kit/`)** — being extracted so a host can install only the Review Bridge ([`review-bridge-packages-plan.md`](review-bridge-packages-plan.md)). `@auis/core` (`kit/core`) holds the shared domain: comment types, the agent registry and runtime, the command parser, skills, reviewer handles. `@auis/server` (`kit/server`) is the bridge server with no framework in it: one `handle(Request)` for every endpoint, plus the fs document store shared by the bridges. `@auis/next` (`kit/next`) plugs it into Next, and `@auis/next/client` gives the chrome Next's router. `@auis/ui` (`kit/ui`) is the review chrome. The app imports them through `tsconfig` paths; `kit/__tests__/boundaries.test.ts` keeps core and server free of the app, Next and React, and the chrome free of the app and Next.

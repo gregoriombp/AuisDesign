@@ -30,7 +30,7 @@ const PERMISSION_HINT: Record<ReviewAgentPermission, string> = {
 }
 
 /**
- * The dot's Agents panel: one row per agent, always with the on/off switch and
+ * The Auis menu's Agents panel: one row per agent, always with the on/off switch and
  * a disclosure — off also shows the ceiling, so you can adjust it before
  * switching the agent on. It lives in a Popover, not inside the menu, because
  * a menu does not host controls.

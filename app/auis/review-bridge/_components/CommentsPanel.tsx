@@ -9,6 +9,7 @@ import { AuthorName } from "@auis/ui/review/PersonHover"
 import { BacklogComposer } from "@auis/ui/review/BacklogComposer"
 import { ReviewFilterControls } from "@auis/ui/review/ReviewFilterBar"
 import { AuButton } from "@/components/ui/AuButton"
+import { AuCheckbox } from "@/components/ui/AuCheckbox"
 import { AuDropdownMenu, type AuDropdownItem } from "@/components/ui/AuDropdownMenu"
 import {
   AuEmpty,
@@ -18,8 +19,6 @@ import {
   AuEmptyTitle,
 } from "@/components/ui/AuEmpty"
 import { AuInput } from "@/components/ui/AuInput"
-import { AuPill } from "@/components/ui/AuPill"
-import { AuStatCard } from "@/components/ui/AuStatCard"
 import { Icon } from "@/components/ui/Icon"
 import { useReviewStore } from "@auis/ui/review/store"
 import { permalinkPath } from "@auis/ui/review/permalink"
@@ -31,9 +30,22 @@ import {
   type ReviewListFilters,
 } from "@auis/ui/review/commentFilters"
 import type { ReviewComment } from "@auis/core/types"
+import { cn } from "@/lib/utils"
 
 // "backlog" = Future ideas — their home is HERE now (they left the drawer).
 type Tab = "open" | "in_review" | "backlog" | "archive"
+
+// The order of a comment's cycle: open, in review once an agent resolves it,
+// archived once approved. Future ideas sit outside the cycle and come last.
+const LANES: { id: Tab; label: string }[] = [
+  { id: "open", label: "Open" },
+  { id: "in_review", label: "In review" },
+  { id: "archive", label: "Archived" },
+  { id: "backlog", label: "Future ideas" },
+]
+
+const PANEL = "rounded-2xl border border-border-subtle bg-bg-raised p-4 md:p-6"
+const META = "text-xs text-fg-secondary"
 
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n)
@@ -41,32 +53,23 @@ function pad2(n: number): string {
 
 function formatTimestamp(ts: number): string {
   const d = new Date(ts)
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} · ${pad2(
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}, ${pad2(
     d.getHours()
   )}:${pad2(d.getMinutes())}`
-}
-
-function StatusPill({ status }: { status: ReviewComment["status"] }) {
-  if (status === "in_review") return <AuPill variant="beta">In review</AuPill>
-  if (status === "resolved") return <AuPill variant="live">Resolved</AuPill>
-  if (status === "backlog")
-    return (
-      <AuPill variant="draft" dot={false}>
-        Future idea
-      </AuPill>
-    )
-  return <AuPill variant="draft">Open</AuPill>
 }
 
 function CommentCard({
   comment,
   archived,
+  showUrl,
   selectable,
   selected,
   onToggleSelected,
 }: {
   comment: ReviewComment
   archived: boolean
+  /** Grouped by screen, the URL is already in the group's header. */
+  showUrl: boolean
   selectable: boolean
   selected: boolean
   onToggleSelected: () => void
@@ -176,16 +179,21 @@ function CommentCard({
     )
   }
 
+  // In review, Approve and Reject sit on the row and leave the menu, which
+  // does not repeat the command.
+  const decideInline =
+    isAdmin && !isBacklog && !archived && comment.status === "in_review"
+  const menuItems = decideInline
+    ? items.filter((item) => item.id !== "approve" && item.id !== "reject")
+    : items
+  const replyCount = comment.replies?.length ?? 0
+
   return (
-    <div className="flex items-start gap-3 px-4 py-3 rounded-md border border-(--border-subtle) bg-(--bg-raised) hover:bg-(--bg-hover)">
+    <article className="flex items-start gap-3 rounded-xl border border-border-subtle bg-bg-raised px-4 py-3.5 transition-colors duration-200 hover:border-border">
       {selectable && (
-        <input
-          type="checkbox"
-          checked={selected}
-          onChange={onToggleSelected}
-          aria-label="Select"
-          className="mt-1 accent-(--accent-brand)"
-        />
+        <span className="flex h-8 shrink-0 items-center">
+          <AuCheckbox checked={selected} onChange={onToggleSelected} label="Select" />
+        </span>
       )}
       <ChromeScope>
         <ReviewAvatar
@@ -193,81 +201,103 @@ function CommentCard({
           authorId={comment.authorId}
           authorName={comment.authorName}
           colorToken={comment.authorColorToken}
-          size={28}
-          className="mt-0.5"
+          size={32}
+          className="shrink-0"
         />
       </ChromeScope>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 mb-1">
-          <ChromeScope>
-            <AuthorName
-              name={comment.authorName}
-              email={comment.authorEmail}
-              role={comment.authorRole}
-              className="text-sm font-medium text-(--fg-primary) truncate"
-            />
-          </ChromeScope>
-          {comment.authorKind === "agent" && (
-            <span className="text-2xs px-1 py-0 rounded-xs bg-(--bg-muted) text-(--fg-tertiary)">
-              agent
-            </span>
-          )}
-          <StatusPill status={comment.status} />
-          {comment.visibility === "admins" && (
-            <span
-              className="inline-flex items-center gap-1 text-2xs text-(--fg-tertiary)"
-              title="Visible to admins only"
-            >
-              <Icon name="lock" size={11} />
-              Private
-            </span>
-          )}
-          <span className="text-2xs text-(--fg-tertiary) tabular-nums ml-auto">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <ChromeScope>
+              <AuthorName
+                name={comment.authorName}
+                email={comment.authorEmail}
+                role={comment.authorRole}
+                className="truncate text-sm font-medium text-fg-primary"
+              />
+            </ChromeScope>
+            {comment.authorKind === "agent" && (
+              <span className="rounded-xs bg-bg-muted px-1.5 py-0.5 text-2xs leading-none text-fg-secondary">
+                Agent
+              </span>
+            )}
+            {comment.visibility === "admins" && (
+              <span
+                className={cn(META, "inline-flex items-center gap-1")}
+                title="Visible to admins only"
+              >
+                <Icon name="lock" size={12} />
+                Private
+              </span>
+            )}
+          </div>
+          <span className={cn(META, "tabular-nums")}>
             {formatTimestamp(comment.createdAt)}
           </span>
         </div>
-        <p className="m-0 body-sm text-(--fg-primary) whitespace-pre-wrap line-clamp-3">
+        <p className="m-0 body-sm line-clamp-3 whitespace-pre-wrap text-fg-primary">
           {comment.text}
         </p>
         {comment.resolution?.summary && (
-          <p className="m-0 mt-1 text-2xs text-(--fg-tertiary) italic">
-            {comment.resolution.summary}
-          </p>
+          <div className="flex items-start gap-2 rounded-lg bg-bg-muted px-3 py-2">
+            <Icon name="task_alt" size={16} className="mt-0.5 shrink-0 text-fg-secondary" />
+            <p className="m-0 text-sm text-fg-secondary">{comment.resolution.summary}</p>
+          </div>
         )}
-        <button
-          type="button"
-          onClick={openOnScreen}
-          className="mt-1 inline-flex items-center gap-1 text-2xs text-(--fg-tertiary) hover:text-(--accent-brand)"
-          title={`Go to ${comment.url}`}
-        >
-          <Icon name="web_asset" size={11} />
-          <span className="truncate max-w-[280px]">{comment.url}</span>
-          <Icon name="arrow_outward" size={11} />
-        </button>
-        {place && (
-          <p
-            className="m-0 mt-1 flex items-center gap-1 text-2xs text-(--fg-tertiary)"
-            title={place}
-          >
-            <Icon name="my_location" size={11} className="shrink-0" />
-            <span className="truncate max-w-[280px]">{place}</span>
-          </p>
-        )}
-      </div>
-      <AuDropdownMenu
-        align="end"
-        trigger={
+        <div className={cn(META, "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1")}>
           <button
             type="button"
-            aria-label="Actions"
-            className="h-7 w-7 inline-flex items-center justify-center rounded-sm text-(--fg-tertiary) hover:text-(--fg-primary) hover:bg-(--bg-hover)"
+            onClick={openOnScreen}
+            title={`Go to ${comment.url}`}
+            className="inline-flex max-w-80 min-w-0 items-center gap-1 rounded-xs text-fg-secondary outline-none hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-(--ring-focus)"
           >
-            <Icon name="more_horiz" size={14} />
+            <Icon name={showUrl ? "link" : "open_in_new"} size={14} className="shrink-0" />
+            <span className="truncate">{showUrl ? comment.url : "Open on screen"}</span>
           </button>
-        }
-        items={items}
-      />
-    </div>
+          {place && (
+            <span className="flex min-w-0 items-center gap-1" title={place}>
+              <Icon name="my_location" size={14} className="shrink-0" />
+              <span className="max-w-80 truncate">{place}</span>
+            </span>
+          )}
+          {replyCount > 0 && (
+            <span className="flex items-center gap-1 tabular-nums">
+              <Icon name="chat_bubble" size={14} />
+              {replyCount} {replyCount === 1 ? "reply" : "replies"}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {decideInline && (
+          <>
+            <AuButton
+              variant="ghost"
+              size="sm"
+              iconLeft="undo"
+              onClick={() => void rejectComment(comment.id)}
+            >
+              Reject
+            </AuButton>
+            <AuButton
+              variant="secondary"
+              size="sm"
+              iconLeft="check"
+              onClick={() => void approveComment(comment.id)}
+            >
+              Approve
+            </AuButton>
+          </>
+        )}
+        <AuDropdownMenu
+          align="end"
+          trigger={
+            <AuButton variant="ghost" size="sm" iconOnly="more_horiz" aria-label="Actions" />
+          }
+          items={menuItems}
+        />
+      </div>
+    </article>
   )
 }
 
@@ -309,7 +339,24 @@ export function CommentsPanel() {
 
   const openCount = comments.filter((c) => c.status === "open").length
   const inReviewCount = comments.filter((c) => c.status === "in_review").length
+  const backlogCount = comments.filter((c) => c.status === "backlog").length
   const archivedCount = archivedComments.length
+
+  // The lanes carry the numbers the stat cards used to repeat. The archive
+  // loads by pages: while there is a cursor the count covers only the pages
+  // loaded so far, and says so with a "+".
+  const laneCount: Record<Tab, string | null> = {
+    open: openCount > 0 ? String(openCount) : null,
+    in_review: inReviewCount > 0 ? String(inReviewCount) : null,
+    backlog: backlogCount > 0 ? String(backlogCount) : null,
+    archive: !archiveLoaded
+      ? null
+      : archiveCursor
+      ? `${archivedCount}+`
+      : archivedCount > 0
+      ? String(archivedCount)
+      : null,
+  }
 
   const source: ReviewComment[] = React.useMemo(() => {
     if (tab === "open") return comments.filter((c) => c.status === "open")
@@ -358,6 +405,12 @@ export function CommentsPanel() {
   }, [sorted, groupByUrl])
 
   const selectableTab = tab === "in_review" && isAdmin
+  const allSelected =
+    sorted.length > 0 && sorted.every((c) => selectedIds.has(c.id))
+
+  const toggleAll = () => {
+    setSelectedIds(allSelected ? new Set() : new Set(sorted.map((c) => c.id)))
+  }
 
   const toggleSelected = (id: string) => {
     setSelectedIds((prev) => {
@@ -385,6 +438,7 @@ export function CommentsPanel() {
           key={c.id}
           comment={c}
           archived={tab === "archive"}
+          showUrl={!grouped}
           selectable={selectableTab}
           selected={selectedIds.has(c.id)}
           onToggleSelected={() => toggleSelected(c.id)}
@@ -394,89 +448,111 @@ export function CommentsPanel() {
   )
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <AuStatCard size="sm" icon="forum" label="Total active" value={comments.length} />
-        <AuStatCard size="sm" icon="pending" label="Open" value={openCount} />
-        <AuStatCard size="sm" icon="hourglass_top" label="In review" value={inReviewCount} />
-        <AuStatCard size="sm" icon="archive" label="Archived" value={archivedCount} />
-      </div>
+    <section className={cn(PANEL, "flex flex-col gap-4")}>
+      <AuInput
+        iconLeft="search"
+        placeholder="Search by text, author or screen"
+        aria-label="Search comments"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-      <div className="rounded-lg border border-(--border-subtle) bg-(--bg-raised) p-4 flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-[200px] max-w-md">
-          <AuInput
-            iconLeft="search"
-            placeholder="Search text…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div role="group" aria-label="Comment status" className="flex flex-wrap items-center gap-1">
+          {LANES.map((lane) => {
+            const active = tab === lane.id
+            const count = laneCount[lane.id]
+            return (
+              <button
+                key={lane.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTab(lane.id)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--ring-focus)",
+                  active
+                    ? "bg-bg-inverse text-fg-on-inverse"
+                    : "text-fg-secondary hover:bg-bg-hover hover:text-fg-primary",
+                )}
+              >
+                {lane.label}
+                {count &&
+                  (lane.id === "in_review" ? (
+                    <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-(--au-amber-100) px-1 text-2xs font-semibold tabular-nums text-(--au-amber-700)">
+                      {count}
+                    </span>
+                  ) : (
+                    <span className="text-xs tabular-nums opacity-70">{count}</span>
+                  ))}
+              </button>
+            )
+          })}
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-full bg-(--bg-muted) text-2xs font-medium">
-          {(["open", "in_review", "backlog", "archive"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={[
-                "px-3 py-1 rounded-full transition-colors inline-flex items-center gap-1.5",
-                tab === t
-                  ? "bg-(--bg-raised) text-(--fg-primary) shadow-sm"
-                  : "text-(--fg-secondary) hover:text-(--fg-primary)",
-              ].join(" ")}
-            >
-              {t === "open"
-                ? "Open"
-                : t === "in_review"
-                ? "In review"
-                : t === "backlog"
-                ? "Future ideas"
-                : "Archived"}
-              {t === "in_review" && inReviewCount > 0 && (
-                <span className="min-w-4 h-4 px-1 inline-flex items-center justify-center rounded-full text-3xs font-semibold bg-(--au-amber-100) text-(--au-amber-700) tabular-nums">
-                  {inReviewCount}
-                </span>
-              )}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <ChromeScope>
+            <ReviewFilterControls
+              filters={filters}
+              onChange={setFilters}
+              authors={authorOptions}
+              pages={pageOptions}
+            />
+          </ChromeScope>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-fg-secondary">
+            <AuCheckbox checked={groupByUrl} onChange={setGroupByUrl} label="Group by screen" />
+            Group by screen
+          </label>
+          <AuButton
+            variant="ghost"
+            size="sm"
+            iconOnly="refresh"
+            aria-label="Refresh"
+            title="Refresh"
+            onClick={() => {
+              void refresh()
+              void loadArchivePage(true)
+            }}
+          />
         </div>
-
-        <ChromeScope>
-          <ReviewFilterControls
-            filters={filters}
-            onChange={setFilters}
-            authors={authorOptions}
-            pages={pageOptions}
-          />
-        </ChromeScope>
-
-        <label className="flex items-center gap-2 body-xs text-(--fg-secondary) cursor-pointer">
-          <input
-            type="checkbox"
-            checked={groupByUrl}
-            onChange={(e) => setGroupByUrl(e.target.checked)}
-            className="accent-(--accent-brand)"
-          />
-          Group by screen
-        </label>
-
-        <span className="ml-auto inline-flex items-center gap-2 text-2xs text-(--fg-tertiary)">
-          <Icon name="cloud_done" size={13} />
-          Serverless bridge
-        </span>
-
-        <AuButton
-          variant="ghost"
-          size="sm"
-          iconLeft="refresh"
-          onClick={() => {
-            void refresh()
-            void loadArchivePage(true)
-          }}
-        >
-          Refresh
-        </AuButton>
       </div>
+
+      {selectableTab && sorted.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-bg-muted px-4 py-2.5">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-fg-secondary">
+            <AuCheckbox
+              checked={allSelected ? true : selectedIds.size > 0 ? "indeterminate" : false}
+              onChange={toggleAll}
+              label="Select all"
+            />
+            <span className="tabular-nums">
+              {selectedIds.size > 0 ? `${selectedIds.size} selected` : "Select all"}
+            </span>
+          </label>
+          {selectedIds.size > 0 && (
+            <div className="flex items-center gap-2">
+              <AuButton
+                variant="secondary"
+                size="sm"
+                iconLeft="undo"
+                disabled={bulkBusy}
+                onClick={() => void runBulk(rejectComment)}
+              >
+                Reject selected
+              </AuButton>
+              <AuButton
+                variant="primary"
+                size="sm"
+                iconLeft="check_circle"
+                loading={bulkBusy}
+                disabled={bulkBusy}
+                onClick={() => void runBulk(approveComment)}
+              >
+                Approve selected
+              </AuButton>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Compose a future idea — the backlog's home is this page. */}
       {tab === "backlog" && (
@@ -484,35 +560,6 @@ export function CommentsPanel() {
           <ChromeScope>
             <BacklogComposer />
           </ChromeScope>
-        </div>
-      )}
-
-      {selectableTab && selectedIds.size > 0 && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-md bg-(--bg-muted) border border-(--border-subtle)">
-          <span className="body-sm text-(--fg-secondary)">
-            {selectedIds.size} selected
-          </span>
-          <div className="flex items-center gap-2">
-            <AuButton
-              variant="primary"
-              size="sm"
-              iconLeft="check_circle"
-              loading={bulkBusy}
-              disabled={bulkBusy}
-              onClick={() => void runBulk(approveComment)}
-            >
-              Approve selected
-            </AuButton>
-            <AuButton
-              variant="secondary"
-              size="sm"
-              iconLeft="undo"
-              disabled={bulkBusy}
-              onClick={() => void runBulk(rejectComment)}
-            >
-              Reject selected
-            </AuButton>
-          </div>
         </div>
       )}
 
@@ -549,18 +596,16 @@ export function CommentsPanel() {
       ) : grouped ? (
         <div className="flex flex-col gap-6">
           {grouped.map(([url, items]) => (
-            <section key={url} className="flex flex-col gap-3">
-              <header className="flex items-center gap-2 min-w-0">
-                <Icon name="web_asset" size={14} className="text-(--fg-tertiary) shrink-0" />
+            <section key={url} className="flex flex-col gap-2">
+              <header className="flex min-w-0 items-center gap-2 px-1">
+                <Icon name="web_asset" size={16} className="shrink-0 text-fg-secondary" />
                 <Link
                   href={url}
-                  className="body-sm text-(--fg-primary) hover:text-(--accent-brand) truncate"
+                  className="truncate text-sm font-medium text-fg-primary no-underline transition-opacity duration-200 hover:opacity-70"
                 >
                   {url}
                 </Link>
-                <span className="body-xs text-(--fg-tertiary) shrink-0">
-                  {items.length} in total
-                </span>
+                <span className={cn(META, "shrink-0 tabular-nums")}>{items.length}</span>
               </header>
               {renderList(items)}
             </section>
@@ -582,6 +627,6 @@ export function CommentsPanel() {
           </AuButton>
         </div>
       )}
-    </div>
+    </section>
   )
 }

@@ -8,7 +8,7 @@
 // the human types them: "@Claude", "/auis-ux-writing". Only KNOWN agents/skills
 // become tokens; an unknown @foo or /bar stays plain text. There is no "#now"
 // directive: the mention itself is the request, and how far the agent may go is
-// its ceiling in the Auis dot's Agents panel (see kit/core/src/agentRuntime.ts).
+// its ceiling in the Auis menu's Agents panel (see kit/core/src/agentRuntime.ts).
 //
 // @mentions of a PERSON (a human reviewer, see ./reviewers) are recognized only
 // when the CALLER passes `opts.userHandles` — without it, a "@jane" that matches

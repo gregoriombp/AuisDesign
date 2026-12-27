@@ -2,7 +2,7 @@ import { listIdentities } from "../store";
 import { getBridgeSession } from "../session";
 
 /**
- * TEAM directory for the admin panel (/auis/review-bridge → Team tab): the
+ * TEAM directory for the admin panel (/auis/review-bridge?view=team): the
  * review identities saved in the bridge store (the "who are you?" members).
  * Admin-only — it is the management view, not the mention list (that one is
  * /reviewers, open).

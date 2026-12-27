@@ -125,8 +125,9 @@ await page.waitForTimeout(400)
 const draft = await page.locator("textarea").first().inputValue()
 check("… and picking Claude writes the mention", /@Claude/i.test(draft), draft)
 
-// The dot's Agents panel shows each agent's mark (inline, from @auis/core).
-await go("/auis")
+// The Agents panel (Auis menu, on the Review bar) shows each agent's mark
+// (inline, from @auis/core).
+await openReview()
 await label("Auis shortcuts").click()
 await page.waitForTimeout(500)
 await page.getByText(/Agents · \d+ on/).click()

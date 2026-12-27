@@ -245,7 +245,7 @@ Applied — N (in review, waiting for the user to apply):
 Skipped — K:
    - abc12345 · checkout · reason (stale base / legacy / unclear / …)
 
-Next: open /auis/review-bridge → "Flow suggestions" and press Apply (archives)
+Next: open /auis/review-bridge?view=suggestions and press Apply (archives)
 or Reopen (sends it back to open); the amber "N suggestions" badge on
 /auis/ux-flow/<flow> offers the same Approve / Reject.
 ```

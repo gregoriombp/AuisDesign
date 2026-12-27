@@ -2,7 +2,7 @@
 
 Runtime storage for **UX flow suggestions** — the structural edits proposed from a
 flow page (`/auis/ux-flow/<slug>` → "Suggest edit") and moderated on the Review
-Bridge page (`/auis/review-bridge` → "Flow suggestions").
+Bridge page (`/auis/review-bridge?view=suggestions`).
 
 The bridge is serverless: the Next.js app serves it through
 `app/api/flow-suggestions/*`, there is no separate process to run.

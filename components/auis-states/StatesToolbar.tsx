@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { FloatingFrame } from "@auis/ui/floating/FloatingFrame"
 import { useLiveLocation } from "@auis/ui/liveLocation"
 import { Icon } from "@/components/ui/Icon"
 import { AuSegmented } from "@/components/ui/AuSegmented"
@@ -10,6 +11,8 @@ import {
   type AuDropdownItem,
 } from "@/components/ui/AuDropdownMenu"
 import { AuSpinner } from "@/components/ui/AuSpinner"
+import { AUIS_BAR_SURFACE, AuisBarHandle } from "@/components/auis/AuisBar"
+import { AuisMenu } from "@/components/auis/AuisMenu"
 import { ModeFamilySwitch } from "@/components/auis/ModeFamilySwitch"
 import { OPEN_LAYER_SELECTOR, closeGeLeftovers } from "@/lib/auis/geLeftovers"
 import { useApplePlatform } from "@/lib/auis/useApplePlatform"
@@ -22,10 +25,14 @@ import type {
 import { useStatesStore } from "@/lib/auis-states/store"
 import { STATES_OVERLAY_DATA_ATTR, STATES_Z } from "./constants"
 
-// Sibling of ReviewToolbar/EditToolbar — SAME pill (rounded-full bg-raised
-// border-subtle shadow-lg px-1.5 py-1.5), SAME dividers. Shows the state axes
-// of the current screen (registry) and writes the query params; the URL is the
+// Sibling of ReviewToolbar/EditToolbar — SAME pill (rounded-full, translucent
+// surface with blur, px-1.5 py-1.5), SAME dividers, SAME frame and position
+// (`FloatingFrame`), and the Auis menu before the X. Shows the state axes of
+// the current screen (registry) and writes the query params; the URL is the
 // only source of truth — no selected scenario in a store.
+
+// Side gap to the window's edge: a bar with many axes stops short of it.
+const BAR_GUTTER = 16
 
 // Params of other Auis mechanisms that do not survive a scenario change: the
 // click recipe (?ge=) and the comment permalink.
@@ -173,13 +180,15 @@ export function StatesToolbar() {
   }, [activeInteraction, applyInteraction, entry])
 
   return (
-    <div
+    <FloatingFrame
       {...{ [STATES_OVERLAY_DATA_ATTR]: "toolbar" }}
-      // The side margin keeps the Auis dot (right corner) in view.
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 max-w-[calc(100vw-8rem)] pointer-events-none"
+      gutter={BAR_GUTTER}
       style={{ zIndex: STATES_Z.toolbar }}
     >
-      <div className="pointer-events-auto max-w-full rounded-full bg-(--bg-raised) border border-(--border-subtle) shadow-lg px-1.5 py-1.5 flex items-center gap-1">
+      <div
+        className={`pointer-events-auto max-w-full rounded-full px-1.5 py-1.5 flex items-center gap-1 ${AUIS_BAR_SURFACE}`}
+      >
+        <AuisBarHandle />
         {/* Mode switch (Review ↔ Edit ↔ States) — same category as the siblings. */}
         <div className="shrink-0">
           <ModeFamilySwitch current="states" />
@@ -222,6 +231,8 @@ export function StatesToolbar() {
           )}
         </div>
 
+        <AuisMenu />
+
         <span className="h-5 w-px shrink-0 bg-(--border-subtle)" />
 
         <button
@@ -234,7 +245,7 @@ export function StatesToolbar() {
           <Icon name="close" size={16} />
         </button>
       </div>
-    </div>
+    </FloatingFrame>
   )
 }
 

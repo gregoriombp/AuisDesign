@@ -13,7 +13,7 @@ import { AuPill } from "@/components/ui/AuPill"
 import { Icon } from "@/components/ui/Icon"
 
 /**
- * Team tab of the Review Bridge — who is who and who can do what. Lists the
+ * Team view of the Review Bridge (`?view=team`) — who is who and who can do what. Lists the
  * review identities (the "who are you?" members) and, when a deployment wires
  * an auth provider into `kit/server/src/review/session.ts`, its accounts with the resolved role. An
  * admin removes an obsolete identity from here; the real role comes from the
@@ -38,6 +38,8 @@ interface MembersPayload {
   adminEmails: string[]
   sharedEmails: string[]
 }
+
+const PANEL = "rounded-2xl border border-border-subtle bg-bg-raised p-4 md:p-6"
 
 export function MembersPanel() {
   const [data, setData] = React.useState<MembersPayload | null>(null)
@@ -81,33 +83,37 @@ export function MembersPanel() {
 
   if (forbidden) {
     return (
-      <AuEmpty>
-        <AuEmptyHeader>
-          <AuEmptyMedia variant="icon">
-            <Icon name="lock" size={20} />
-          </AuEmptyMedia>
-          <AuEmptyTitle>Only admins see the team</AuEmptyTitle>
-          <AuEmptyDescription>
-            Ask the bridge administrator if you need to change someone here.
-          </AuEmptyDescription>
-        </AuEmptyHeader>
-      </AuEmpty>
+      <section className={PANEL}>
+        <AuEmpty>
+          <AuEmptyHeader>
+            <AuEmptyMedia variant="icon">
+              <Icon name="lock" size={20} />
+            </AuEmptyMedia>
+            <AuEmptyTitle>Only admins see the team</AuEmptyTitle>
+            <AuEmptyDescription>
+              Ask the bridge administrator if you need to change someone here.
+            </AuEmptyDescription>
+          </AuEmptyHeader>
+        </AuEmpty>
+      </section>
     )
   }
 
   if (loading && !data) {
     return (
-      <p className="body-sm text-(--fg-tertiary) py-8 text-center">
-        Loading team…
-      </p>
+      <section className={PANEL}>
+        <p className="body-sm m-0 py-8 text-center text-fg-secondary">Loading team…</p>
+      </section>
     )
   }
 
   if (!data) {
     return (
-      <p className="body-sm text-(--fg-tertiary) py-8 text-center">
-        Could not load the team right now.
-      </p>
+      <section className={PANEL}>
+        <p className="body-sm m-0 py-8 text-center text-fg-secondary">
+          Could not load the team right now.
+        </p>
+      </section>
     )
   }
 
@@ -115,8 +121,8 @@ export function MembersPanel() {
   const identities = data.members.filter((m) => m.source === "identity")
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="rounded-lg border border-(--border-subtle) bg-(--bg-raised) px-4 py-3 flex items-start gap-3">
+    <section className={`${PANEL} flex flex-col gap-8`}>
+      <div className="flex items-start gap-3 rounded-xl bg-bg-muted px-4 py-3">
         <Icon
           name={data.hierarchyActive ? "verified_user" : "gpp_maybe"}
           size={18}
@@ -254,6 +260,6 @@ export function MembersPanel() {
           comments already signed by it stay intact.
         </p>
       </section>
-    </div>
+    </section>
   )
 }

@@ -192,7 +192,7 @@ Tailwind setup or components, and stops leaking styles into it.
 (`Icon`, `AuButton`, `AuDropdownMenu`, `AuSpinner`, `AuPill`, `AuModal`,
 `AuMentionMenu`, `AuMentionChip`, `popover`, `AuToast`, `AuSheet`, `AuInput`, `AuEmpty`,
 `AuCheckbox`) and colors like `bg-(--bg-muted)` that come from the product's tokens. The
-Auis dot (`components/auis/AuisDot.tsx`) is the mode switch the UI hangs from.
+Auis menu (`components/auis/AuisMenu.tsx`) is the mode switch the UI hangs from.
 
 **Two routes, decide at the start of the wave:**
 - *Shortcut, try first:* compile the existing Tailwind classes of the review UI into one

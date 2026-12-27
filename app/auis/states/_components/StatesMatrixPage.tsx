@@ -26,7 +26,7 @@ const FRAME_W = 1280
 const FRAME_H = 800
 const CELL_SCALE = 0.4
 
-/** Only inside the iframe: hides the builder chrome (dot, Review pill) from the
+/** Only inside the iframe: hides the builder chrome (the floating Auis item) from the
  *  thumbnail. The cell's "open" link uses the clean URL, without the param. */
 function frameSrc(url: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}chrome=0`
@@ -94,7 +94,7 @@ export function StatesMatrixPage({
           <h1 className="text-5xl font-semibold tracking-tight mb-3">State Mode</h1>
           <p className="text-lg text-(--fg-secondary) max-w-2xl">
             Every scenario of each registered screen, side by side — without
-            simulating data. On the real screen, enter State Mode from the dot
+            simulating data. On the real screen, enter State Mode from the Auis menu
             (⌘⇧S) and flip the scenarios; the URL is the only source of truth.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">

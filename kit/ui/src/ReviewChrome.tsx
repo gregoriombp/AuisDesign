@@ -4,7 +4,7 @@ import * as React from "react"
 import { ChromeScope } from "./ChromeScope"
 import { ToastProvider } from "./primitives/Toast"
 import { ReviewModeProvider } from "./review/ReviewModeProvider"
-import type { ReviewModeLink } from "./review/ReviewToolbar"
+import type { ReviewModeLink, ReviewToolbarMenu } from "./review/ReviewToolbar"
 
 // The chrome's type and icons. Loaded only when the page has no stylesheet for
 // the family yet (Auis's own layout already links both).
@@ -40,14 +40,20 @@ function ensureFonts() {
  * ChromeScope), fonts and toast stack, so it needs nothing from the host.
  *
  * `modes` puts other modes on the toolbar's left edge (Auis passes Edit and
- * States). `loadFonts={false}` skips the font stylesheets when the host already
+ * States). `menu` adds the host's own menu as the bar's last item before Close.
+ * `hideAtRest` hides the collapsed item while the host shows another bar in its
+ * place. `loadFonts={false}` skips the font stylesheets when the host already
  * serves Geist and Material Symbols Rounded some other way.
  */
 export function ReviewChrome({
   modes,
+  menu,
+  hideAtRest,
   loadFonts = true,
 }: {
   modes?: ReviewModeLink[]
+  menu?: ReviewToolbarMenu
+  hideAtRest?: boolean
   loadFonts?: boolean
 }) {
   React.useEffect(() => {
@@ -57,7 +63,7 @@ export function ReviewChrome({
   return (
     <ChromeScope>
       <ToastProvider>
-        <ReviewModeProvider modes={modes} />
+        <ReviewModeProvider modes={modes} menu={menu} hideAtRest={hideAtRest} />
       </ToastProvider>
     </ChromeScope>
   )

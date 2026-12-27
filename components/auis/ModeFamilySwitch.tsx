@@ -7,7 +7,7 @@ import { useStatesStore } from "@/lib/auis-states/store"
 
 /**
  * Quick switch between the Auis modes (Review ↔ Edit ↔ States) straight from
- * the center pill — no need to open the dot. It lives on the left edge of the
+ * the center pill — no need to open the Auis menu. It lives on the left edge of the
  * three toolbars (ReviewToolbar / EditToolbar / StatesToolbar) as its own
  * "category", separated from the rest by a divider. Clicking the inactive mode
  * turns it on; the mutual exclusion in the providers (setActive of Edit/States
