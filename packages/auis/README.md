@@ -83,7 +83,7 @@ With Review picked, `init` prints what it touches, and touches nothing else:
 
     create  app/api/review-bridge/[...path]/route.ts    15 lines — the bridge's catch-all route
     edit    app/layout.tsx                              +2 lines — one import, one <AuisReview /> before </body>
-    edit    package.json                                +1 dependency — @auis/next@^0.2.1
+    edit    package.json                                +1 dependency — @auis/next@^0.2.2
     edit    package-lock.json                           npm install
     append  .gitignore                                  4 lines, in a delimited block
     create  .auis/manifest.json                         what auis wrote, so uninstall can reverse it

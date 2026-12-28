@@ -7,10 +7,10 @@ six npm packages that live in this repository:
 |---|---|---|---|
 | [`@auis/cli`](https://www.npmjs.com/package/@auis/cli) | `packages/auis` | published | The CLI. `npx @auis/cli@latest` resolves this name; the binary it installs is still called `auis`. |
 | `create-auis` | `packages/create-auis` | not published | Alias so `npm create auis@latest` works. Depends on `@auis/cli`. |
-| [`@auis/core`](https://www.npmjs.com/package/@auis/core) | `kit/core` | published (0.2.1) | The Review Bridge's shared domain. |
-| [`@auis/server`](https://www.npmjs.com/package/@auis/server) | `kit/server` | published (0.2.1) | The Review Bridge server, and the `auis-mention-run` bin. |
-| [`@auis/ui`](https://www.npmjs.com/package/@auis/ui) | `kit/ui` | published (0.2.1) | The review chrome. |
-| [`@auis/next`](https://www.npmjs.com/package/@auis/next) | `kit/next` | published (0.2.1) | The Next.js adapter — the one dependency `auis init` adds to an app. |
+| [`@auis/core`](https://www.npmjs.com/package/@auis/core) | `kit/core` | published (0.2.2) | The Review Bridge's shared domain. |
+| [`@auis/server`](https://www.npmjs.com/package/@auis/server) | `kit/server` | published (0.2.2) | The Review Bridge server, and the `auis-mention-run` bin. |
+| [`@auis/ui`](https://www.npmjs.com/package/@auis/ui) | `kit/ui` | published (0.2.2) | The review chrome. |
+| [`@auis/next`](https://www.npmjs.com/package/@auis/next) | `kit/next` | published (0.2.2) | The Next.js adapter — the one dependency `auis init` adds to an app. |
 
 The unscoped name `auis` is **not** ours and never was: npm rejects names it
 considers too similar to an existing package, and only says so at publish
@@ -48,38 +48,47 @@ Each package's `prepack` builds its `dist/` (`kit/scripts/build.mjs`: tsc, file
 by file, then `.js` added to relative imports and `chrome.css` copied), so
 `npm publish` from the folder is all it takes. Order matters, because each one
 depends on the ones before it, and `init` writes a version that has to exist:
+core, server, ui, next, and only then the CLI. The **Publish packages**
+workflow keeps that order (see "Publishing" below).
 
-```bash
-npm whoami || npm login
-cd kit/core   && npm publish --access public
-cd ../server  && npm publish --access public
-cd ../ui      && npm publish --access public
-cd ../next    && npm publish --access public
-cd ../../packages/auis && npm publish --access public
-```
-
-npm asks for the owner's 2FA in the browser on each publish. Check a tarball
-before the first real publish with `npm pack --dry-run` in the folder.
+Check a tarball before the first real publish with `npm pack --dry-run` in the
+folder.
 
 To try a release end to end without publishing, publish to a local registry
 (Verdaccio) with a throwaway `--userconfig`, then run `init` in a scratch copy
 of a host with `npm_config_userconfig` pointing at it. That is how wave 3 was
 validated (`docs/review-bridge-packages-plan.md`).
 
-## Publishing the CLI
+## Publishing
 
-The repository secret `NPM_TOKEN` is an npm **automation** token for an account
-that owns the `@auis` scope (*Settings → Secrets and variables → Actions*).
+Publishing runs in GitHub Actions, with no npm token anywhere. Each of the five
+packages (`@auis/cli` and the four of the kit) names this repository and the
+workflow file `publish-cli.yml` as its trusted publisher on npmjs.com (package →
+Settings → Trusted Publisher, with `npm publish` allowed). npm then accepts a
+publish from that workflow, and the tarball carries provenance. The file name is
+part of that trust: renaming the workflow breaks publishing until the five
+settings are redone.
 
-1. Bump the version, commit, push.
-2. Actions → **Publish CLI** → `package: auis` (the directory; it publishes
-   `@auis/cli`), `dry-run: true`, run it, read the packed file list, then run it
-   again with `dry-run: false`.
-3. For the alias, repeat with `package: create-auis` — always **after** the
-   `@auis/cli` version it depends on is live. The unscoped `create-auis` name is
-   still unclaimed; if npm refuses it, publish it as `@auis/create` instead,
-   which makes the command `npm create @auis my-product`, and update the docs
+1. Bump the versions, commit, merge to `main`.
+2. Actions → **Publish packages** → `package: kit`, `dry-run: true`. Read the
+   packed file lists, then run it again with `dry-run: false`. It publishes
+   core, server, ui and next in that order and skips a version that is already
+   on npm, so a run that stopped halfway can be run again.
+3. The same for `package: auis` (the directory; it publishes `@auis/cli`), once
+   the kit version `init` writes is live. A new version takes two or three
+   minutes to show in `npm view`.
+4. For the alias, `package: create-auis` — always **after** the `@auis/cli`
+   version it depends on is live. It has never been published, and a trusted
+   publisher is set in the settings of a package that exists, so its first
+   publish comes from a machine. The unscoped `create-auis` name is still
+   unclaimed; if npm refuses it, publish it as `@auis/create` instead, which
+   makes the command `npm create @auis my-product`, and update the docs
    accordingly.
+
+Publishing from a machine still works: `npm login`, then `npm publish --access
+public` in each folder, in a real terminal, because npm asks for the owner's
+2FA on every one. That is how every version up to kit 0.2.1 and CLI 0.5.4 went
+out. It leaves no provenance.
 
 Then verify from a clean directory:
 
@@ -96,8 +105,6 @@ npm run test:cli                                          # unit tests
 node packages/auis/bin/auis.mjs /tmp/probe --no-install    # end-to-end, ~1s
 node packages/auis/bin/auis.mjs doctor /tmp/probe          # doctor on the result
 ```
-
-Publishing locally works too, from `packages/auis`: `npm publish --access public`.
 
 ## What ships
 
@@ -198,3 +205,11 @@ Keep it that way.
   `npx @auis/cli@latest` the moment it landed on `main`. Rule from this
   release on: a change to the review chrome is not done until the kit on npm
   carries it too, in the same piece of work.
+- `0.5.5` — the first release published by the workflow, through trusted
+  publishing and with provenance (see "Publishing"). `init` writes
+  `@auis/next@^0.2.2`, together with the kit 0.2.2. Same code as 0.5.4 and kit
+  0.2.1: npm validates a trusted publisher on its first publish, and a version
+  that is on npm cannot be published again. The workflow had never completed a
+  real publish before (the repository had no `NPM_TOKEN` secret, and npm retires
+  direct publishing with tokens that skip 2FA in January 2027); it now needs no
+  token, runs on Node 24 with npm 11.5.1 or later, and publishes the kit too.
