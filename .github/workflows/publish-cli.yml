@@ -1,18 +1,28 @@
-name: Publish CLI
+name: Publish packages
 
-# Publishes the installer packages that back `npx @auis/cli@latest`.
-# Manual on purpose: the app in this repository is never published, only
-# packages/auis and its packages/create-auis alias.
+# Publishes this repository's npm packages: the installer (packages/auis, and
+# its packages/create-auis alias) and the four kit packages (kit/core, server,
+# ui, next). Manual on purpose: the app in this repository is never published.
+#
+# No npm token. Each package names this repository and THIS FILE as its trusted
+# publisher on npmjs.com (package → Settings → Trusted Publisher), and npm
+# exchanges the job's OIDC identity for a short-lived publish credential. The
+# file name is part of that trust: do not rename publish-cli.yml.
 
 on:
   workflow_dispatch:
     inputs:
       package:
-        description: Directory under packages/ to publish (auis publishes @auis/cli)
+        description: What to publish. kit = core, server, ui and next, in that order. auis = @auis/cli.
         type: choice
         options:
           - auis
           - create-auis
+          - kit
+          - core
+          - server
+          - ui
+          - next
         default: auis
       dry-run:
         description: Pack and validate without publishing
@@ -24,20 +34,53 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm provenance
+      id-token: write # trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 24 ships it.
+      - name: Check npm
+        run: |
+          have=$(npm --version)
+          echo "npm $have"
+          [ "$(printf '%s\n' 11.5.1 "$have" | sort -V | head -n 1)" = "11.5.1" ] \
+            || { echo "::error::npm $have is too old for trusted publishing (needs 11.5.1 or later)"; exit 1; }
 
       - name: CLI tests
         run: node --test packages/auis/test/*.test.mjs
 
+      # The kit builds its dist/ in prepack, with the repository's TypeScript.
+      - name: Install
+        if: ${{ inputs.package != 'auis' && inputs.package != 'create-auis' }}
+        run: npm ci
+
+      # No NODE_AUTH_TOKEN and no secret: npm signs in with the job's OIDC
+      # identity. A version already on npm is skipped, so a kit run that
+      # stopped halfway can be run again.
       - name: Publish ${{ inputs.package }}
-        working-directory: packages/${{ inputs.package }}
-        run: npm publish --access public --provenance ${{ inputs.dry-run && '--dry-run' || '' }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PACKAGE: ${{ inputs.package }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          case "$PACKAGE" in
+            auis | create-auis) dirs="packages/$PACKAGE" ;;
+            kit) dirs="kit/core kit/server kit/ui kit/next" ;;
+            *) dirs="kit/$PACKAGE" ;;
+          esac
+          for dir in $dirs; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if [ "$DRY_RUN" = "true" ]; then
+              (cd "$dir" && npm publish --access public --provenance --dry-run)
+            elif [ -n "$(npm view "$name@$version" version 2> /dev/null)" ]; then
+              echo "$name@$version is already on npm, skipped."
+            else
+              (cd "$dir" && npm publish --access public --provenance)
+              echo "Published $name@$version."
+            fi
+          done
