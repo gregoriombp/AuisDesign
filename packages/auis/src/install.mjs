@@ -43,7 +43,7 @@ import {
 } from "./modules.mjs";
 
 /** The kit version `init` writes. Kept equal to kit/next/package.json by a test. */
-export const KIT_VERSION = "0.2.1";
+export const KIT_VERSION = "0.2.2";
 export const KIT_PACKAGE = "@auis/next";
 export const MANIFEST_VERSION = 1;
 
