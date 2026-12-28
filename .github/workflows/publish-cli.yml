@@ -61,17 +61,20 @@ jobs:
 
       # No NODE_AUTH_TOKEN and no secret: npm signs in with the job's OIDC
       # identity. A version already on npm is skipped, so a kit run that
-      # stopped halfway can be run again.
+      # stopped halfway can be run again. `npm view` can trail a publish by a
+      # few minutes, so npm refusing a version that exists counts as a skip too.
       - name: Publish ${{ inputs.package }}
         env:
           PACKAGE: ${{ inputs.package }}
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
+          set -o pipefail
           case "$PACKAGE" in
             auis | create-auis) dirs="packages/$PACKAGE" ;;
             kit) dirs="kit/core kit/server kit/ui kit/next" ;;
             *) dirs="kit/$PACKAGE" ;;
           esac
+          log=$(mktemp)
           for dir in $dirs; do
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
@@ -79,8 +82,11 @@ jobs:
               (cd "$dir" && npm publish --access public --provenance --dry-run)
             elif [ -n "$(npm view "$name@$version" version 2> /dev/null)" ]; then
               echo "$name@$version is already on npm, skipped."
-            else
-              (cd "$dir" && npm publish --access public --provenance)
+            elif (cd "$dir" && npm publish --access public --provenance) 2>&1 | tee "$log"; then
               echo "Published $name@$version."
+            elif grep -qE "previously published versions|EPUBLISHCONFLICT" "$log"; then
+              echo "$name@$version is already on npm, skipped."
+            else
+              exit 1
             fi
           done
